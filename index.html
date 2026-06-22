@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booth 247 · Voter App</title>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background: #f4f7fc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    .app-header {
+      background: #0b2b4a;
+      color: white;
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .app-header .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-header .brand i {
+      font-size: 1.8rem;
+      color: #ffc857;
+    }
+
+    .app-header .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .menu-btn {
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 1.8rem;
+      cursor: pointer;
+      transition: 0.2s;
+      padding: 0 6px;
+    }
+
+    .menu-btn:hover {
+      color: #ffc857;
+    }
+
+    /* DROPDOWN MENU */
+    .menu-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .menu-content {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 48px;
+      background: white;
+      min-width: 200px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      border-radius: 12px;
+      padding: 0.6rem 0;
+      z-index: 200;
+      overflow: hidden;
+      border: 1px solid #e9edf4;
+    }
+
+    .menu-content.show {
+      display: block;
+    }
+
+    .menu-content a {
+      display: block;
+      padding: 0.7rem 1.8rem;
+      color: #1e293b;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: 0.15s;
+      border-left: 3px solid transparent;
+    }
+
+    .menu-content a i {
+      width: 24px;
+      margin-right: 10px;
+      color: #3b5e7e;
+    }
+
+    .menu-content a:hover {
+      background: #eef3f9;
+      border-left-color: #0b2b4a;
+    }
+
+    .menu-content .admin-link {
+      border-top: 1px solid #e2e8f0;
+      margin-top: 6px;
+      padding-top: 10px;
+      color: #a52a2a;
+    }
+
+    .menu-content .admin-link i {
+      color: #a52a2a;
+    }
+
+    /* MAIN LAYOUT */
+    .app-main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem 1.8rem;
+      flex: 1;
+      width: 100%;
+    }
+
+    /* DASHBOARD */
+    .dashboard {
+      display: block;
+    }
+
+    .welcome-card {
+      background: linear-gradient(145deg, #ffffff, #f8faff);
+      padding: 2rem 2.5rem;
+      border-radius: 28px;
+      box-shadow: 0 6px 18px rgba(0,20,40,0.06);
+      margin-bottom: 2rem;
+      border: 1px solid #e5edf5;
+    }
+
+    .welcome-card h2 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: #0b2b4a;
+    }
+
+    .welcome-card h2 i {
+      color: #ffc857;
+      margin-right: 12px;
+    }
+
+    .welcome-card p {
+      color: #3f5a74;
+      margin-top: 6px;
+      font-size: 1.05rem;
+    }
+
+    /* GALLERY grid */
+    .gallery-section {
+      margin: 2rem 0 2.5rem;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .section-title h3 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #0b2b4a;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .gallery-item {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      border: 1px solid #e2eaf2;
+      transition: 0.2s;
+      text-align: center;
+      padding: 0.6rem 0.6rem 0.8rem;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 14px;
+      background: #e9eef3;
+    }
+
+    .gallery-item .caption {
+      font-weight: 500;
+      color: #1f3a57;
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+
+    .gallery-item .badge-pending {
+      background: #f1c40f;
+      font-size: 0.7rem;
+      padding: 2px 12px;
+      border-radius: 30px;
+      color: #1e293b;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    .badge-approved {
+      background: #2e7d32;
+      color: white;
+      font-size: 0.7rem;
+      padding: 2px 12px;
+      border-radius: 30px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    .upload-form {
+      background: #f0f5fe;
+      padding: 0.8rem 1.5rem;
+      border-radius: 60px;
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 0.3rem;
+    }
+
+    .upload-form input {
+      border: none;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      background: white;
+      border: 1px solid #d0ddee;
+      font-size: 0.9rem;
+    }
+
+    .upload-form button {
+      background: #0b2b4a;
+      color: white;
+      border: none;
+      padding: 0.5rem 1.6rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .upload-form button:hover {
+      background: #1f4468;
+    }
+
+    /* VOTER LIST */
+    .voter-section {
+      background: white;
+      border-radius: 28px;
+      padding: 1.8rem 1.8rem 2.2rem;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.02);
+      border: 1px solid #e5edf5;
+      margin-top: 1.5rem;
+    }
+
+    .search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 2rem;
+      align-items: center;
+    }
+
+    .search-bar input {
+      flex: 1 1 260px;
+      padding: 0.7rem 1.2rem;
+      border-radius: 50px;
+      border: 1px solid #cfddee;
+      background: #fafcff;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+
+    .search-bar input:focus {
+      outline: none;
+      border-color: #0b2b4a;
+      box-shadow: 0 0 0 3px rgba(11,43,74,0.08);
+    }
+
+    .search-bar button {
+      background: #0b2b4a;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.8rem;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #eef4fa;
+      color: #1d3b5a;
+      font-weight: 600;
+      padding: 0.9rem 0.5rem;
+      text-align: left;
+      border-bottom: 2px solid #d0dfee;
+    }
+
+    td {
+      padding: 0.7rem 0.5rem;
+      border-bottom: 1px solid #e6edf5;
+      color: #1f3a57;
+    }
+
+    tr:hover td {
+      background: #f7faff;
+    }
+
+    .no-result {
+      padding: 2rem;
+      text-align: center;
+      color: #5b6f85;
+    }
+
+    /* ADMIN PANEL */
+    .admin-panel {
+      display: none;
+      background: white;
+      border-radius: 28px;
+      padding: 2rem;
+      margin-top: 1rem;
+      border: 1px solid #e5edf5;
+    }
+
+    .admin-panel h3 {
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .admin-panel .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+
+    .admin-card {
+      background: #f6faff;
+      border-radius: 24px;
+      padding: 1.5rem;
+      flex: 1 1 260px;
+      border: 1px solid #dde8f5;
+    }
+
+    .admin-card h4 {
+      margin-bottom: 1rem;
+      color: #0b2b4a;
+    }
+
+    .admin-card input, .admin-card button {
+      display: block;
+      width: 100%;
+      margin: 0.5rem 0;
+      padding: 0.6rem 1rem;
+      border-radius: 40px;
+      border: 1px solid #ccdae9;
+    }
+
+    .admin-card button {
+      background: #0b2b4a;
+      color: white;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .admin-card button:hover {
+      background: #1a3f60;
+    }
+
+    .admin-card .file-input {
+      padding: 0.3rem;
+    }
+
+    .admin-extra {
+      margin-top: 1rem;
+      background: #f0f5fe;
+      border-radius: 40px;
+      padding: 0.8rem 1.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .admin-extra input {
+      flex: 1 1 180px;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      border: 1px solid #c8d8eb;
+    }
+
+    /* LOGIN OVERLAY */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .login-box {
+      background: white;
+      max-width: 380px;
+      width: 90%;
+      padding: 2.5rem 2rem;
+      border-radius: 40px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    .login-box h2 {
+      color: #0b2b4a;
+      margin-bottom: 0.5rem;
+    }
+
+    .login-box p {
+      color: #4f6b85;
+      margin-bottom: 1.8rem;
+      font-size: 0.95rem;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 0.8rem 1.2rem;
+      border-radius: 60px;
+      border: 1px solid #d0ddee;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 0.8rem;
+      border-radius: 60px;
+      background: #0b2b4a;
+      color: white;
+      font-weight: 700;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .login-box .error-msg {
+      color: #b91c1c;
+      margin-top: 0.8rem;
+      font-size: 0.9rem;
+      min-height: 1.5rem;
+    }
+
+    .footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      color: #7a8fa5;
+      font-size: 0.85rem;
+      border-top: 1px solid #dfe8f2;
+      padding-top: 1.8rem;
+    }
+
+    @media (max-width: 650px) {
+      .app-header { padding: 0.6rem 1rem; flex-wrap: wrap; }
+      .header-right { gap: 0.8rem; }
+      .welcome-card { padding: 1.5rem; }
+      .upload-form { border-radius: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN OVERLAY -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+      <h2><i class="fas fa-user-shield"></i> Admin Login</h2>
+      <p>Enter admin credentials</p>
+      <input type="password" id="adminPassword" placeholder="Admin Password" />
+      <button id="loginBtn">Login</button>
+      <div class="error-msg" id="loginError"></div>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="brand">
+      <i class="fas fa-vote-yea"></i>
+      <h1>Booth 247</h1>
+    </div>
+    <div class="header-right">
+      <div class="menu-dropdown">
+        <button class="menu-btn" id="menuToggle"><i class="fas fa-bars"></i></button>
+        <div class="menu-content" id="menuContent">
+          <a href="#" id="menuDashboard"><i class="fas fa-home"></i> Dashboard</a>
+          <a href="#" id="menuVoterList"><i class="fas fa-list-ul"></i> Voter List</a>
+          <a href="#" id="menuGallery"><i class="fas fa-images"></i> Gallery</a>
+          <a href="#" class="admin-link" id="menuAdmin"><i class="fas fa-user-cog"></i> Admin Panel</a>
+          <a href="#" id="menuDownload"><i class="fas fa-download"></i> Download Voter List</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-main" id="appMain">
+    <!-- DASHBOARD -->
+    <div id="dashboardView" class="dashboard">
+      <div class="welcome-card">
+        <h2><i class="fas fa-hand-peace"></i> Welcome to Booth 247</h2>
+        <p>📋 <span id="totalVoterCount">0</span> voters · 247 booth · manage & search effortlessly</p>
+      </div>
+
+      <!-- GALLERY (dashboard) -->
+      <div class="gallery-section" id="gallerySection">
+        <div class="section-title">
+          <h3><i class="fas fa-camera"></i> Gallery</h3>
+          <div class="upload-form" id="galleryUploadForm">
+            <input type="text" id="photoTitle" placeholder="Photo title..." />
+            <input type="file" id="photoFile" accept="image/*" />
+            <button id="uploadPhotoBtn"><i class="fas fa-upload"></i> Upload</button>
+          </div>
+        </div>
+        <div class="gallery-grid" id="galleryGrid">
+          <!-- dynamic gallery items -->
+        </div>
+      </div>
+
+      <!-- VOTER LIST (embedded in dashboard) -->
+      <div class="voter-section" id="voterListSection">
+        <h3 style="margin-bottom:1rem;"><i class="fas fa-users"></i> Voter Directory</h3>
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="Search by EPIC, Name, Relative...">
+          <button id="searchBtn"><i class="fas fa-search"></i> Search</button>
+        </div>
+        <div class="table-wrap">
+          <table id="voterTable">
+            <thead><tr><th>SL</th><th>EPIC</th><th>Name</th><th>Relative</th><th>Relation</th></tr></thead>
+            <tbody id="voterTableBody"></tbody>
+          </table>
+        </div>
+        <div id="noResultMsg" class="no-result" style="display:none;">No voters found</div>
+      </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="adminPanelView" class="admin-panel">
+      <h3><i class="fas fa-lock"></i> Admin Panel · Booth 247</h3>
+      <div class="row">
+        <div class="admin-card">
+          <h4>📁 Yearly Voter List Upload</h4>
+          <input type="file" id="yearlyFileUpload" accept=".pdf,.csv,.xlsx" />
+          <button id="uploadYearlyBtn">Upload Year List</button>
+          <p style="font-size:0.8rem; margin-top:8px; color:#3f5a74;">(CSV/PDF/Excel supported)</p>
+        </div>
+        <div class="admin-card">
+          <h4>🖼️ Admin Photo Upload</h4>
+          <input type="text" id="adminPhotoTitle" placeholder="Title" />
+          <input type="file" id="adminPhotoFile" accept="image/*" />
+          <button id="adminUploadPhotoBtn">Upload (auto-approve)</button>
+        </div>
+        <div class="admin-card">
+          <h4>➕ Booth Facility</h4>
+          <input type="text" id="facilityInput" placeholder="e.g. Wheelchair ramp" />
+          <button id="addFacilityBtn">Add Facility</button>
+          <div id="facilityList" style="margin-top:12px; font-size:0.9rem;"></div>
+        </div>
+      </div>
+      <div class="admin-extra">
+        <i class="fas fa-plus-circle" style="color:#0b2b4a;"></i>
+        <input type="text" id="extraFeatureInput" placeholder="Extra feature (e.g. EVM status)" />
+        <button id="addExtraFeatureBtn">Add Extra</button>
+        <span id="extraFeatureDisplay" style="font-size:0.9rem; color:#1f3a57;"></span>
+      </div>
+      <p style="margin-top:1.2rem; color:#4b6b89;"><i class="fas fa-info-circle"></i> All uploads are stored locally (demo).</p>
+    </div>
+  </div>
+
+  <div class="footer">Booth 247 · Voter Management System</div>
+
+  <script>
+    (function(){
+      // ---------- COMPLETE VOTER DATA (from PDF) ----------
+      const voterData = [
+        {sl:"1", epic:"OR/07/053/330479", name:"PADMALABH BEHERA", rel:"KARTTIK BEHERA", relation:"Father"},
+        {sl:"2", epic:"OR/07/053/330486", name:"RAMACHANDRA BEHERA", rel:"UDYANATH BEHERA", relation:"Father"},
+        {sl:"3", epic:"SUJ1125194", name:"PRAPHULLA BEHERA", rel:"PADMALABH BEHERA", relation:"Father"},
+        {sl:"4", epic:"JYR1955764", name:"TILOTTAMA BEHERA", rel:"RAMA BEHERA", relation:"Husband"},
+        {sl:"5", epic:"OR/07/053/330481", name:"LAKSHMIDHAR BEHERA", rel:"KARTTIK BEHERA", relation:"Father"},
+        {sl:"6", epic:"OR/07/053/330483", name:"KANAK BEHERA", rel:"LAKSHMIDHAR BEHERA", relation:"Husband"},
+        {sl:"7", epic:"JYR1955731", name:"PARBATI BEHERA", rel:"PRAPHULLA BEHERA", relation:"Husband"},
+        {sl:"8", epic:"OR/07/053/330489", name:"RAMESH CHANDRA BEHERA", rel:"PADMALABH BEHERA", relation:"Father"},
+        {sl:"9", epic:"JYR1955822", name:"PRATAP BEHERA", rel:"LAKSHMIDHAR BEHERA", relation:"Father"},
+        {sl:"10", epic:"JYR1955723", name:"RAGHUNATH BEHERA", rel:"RAMACHANDRA BEHERA", relation:"Father"},
+        {sl:"11", epic:"SUJ1531615", name:"BINOD BEHERA", rel:"GAGAN BEHERA", relation:"Father"},
+        {sl:"12", epic:"SUJ1531607", name:"MANJULATA BEHERA", rel:"BINOD BEHERA", relation:"Husband"},
+        {sl:"13", epic:"JYR1969906", name:"ABHIRAM BEHERA", rel:"PAHALI BEHERA", relation:"Father"},
+        {sl:"14", epic:"JYR1955707", name:"RANJULATA BEHERA", rel:"ABHIRAM BEHERA", relation:"Husband"},
+        {sl:"15", epic:"JYR2239564", name:"KAILASH BEHERA", rel:"PAHALI BEHERA", relation:"Father"},
+        {sl:"16", epic:"JYR1955715", name:"KALANDI BEHERA", rel:"PAHALI BEHERA", relation:"Father"},
+        {sl:"17", epic:"OR/07/053/330502", name:"AMARESWAR BEHERA", rel:"BALARAM BEHERA", relation:"Father"},
+        {sl:"18", epic:"SUJ1360809", name:"MANGARAJ BEHERA", rel:"DHADI BEHERA", relation:"Father"},
+        {sl:"19", epic:"OR/07/053/330505", name:"PANCHI BEHERA", rel:"MANGARAJ BEHERA", relation:"Husband"},
+        {sl:"20", epic:"OR/07/053/330507", name:"SANTILATA BEHERA", rel:"RAJAKISOR BEHERA", relation:"Husband"},
+        {sl:"21", epic:"SUJ1167626", name:"TUKUNA BEHERA", rel:"DHADI BEHERA", relation:"Father"},
+        {sl:"22", epic:"SUJ0127746", name:"NIRUPAMA BEHERA", rel:"TUKUNA BEHERA", relation:"Husband"},
+        {sl:"23", epic:"OR/07/053/330510", name:"SALU BEHERA", rel:"PHAKIR BEHERA", relation:"Father"},
+        {sl:"24", epic:"SUJ1127992", name:"SUKANTI BEHERA", rel:"SALU BEHERA", relation:"Husband"},
+        {sl:"25", epic:"OR/07/053/330516", name:"SUP BEHERA", rel:"MURALI BEHERA", relation:"Husband"},
+        {sl:"26", epic:"OR/07/053/330517", name:"DUHSASAN BEHERA", rel:"MURALI BEHERA", relation:"Father"},
+        {sl:"27", epic:"JYR1955749", name:"KUNJALATA BEHERA", rel:"DUHSASAN BEHERA", relation:"Husband"},
+        {sl:"28", epic:"SUJ0166827", name:"DURYODHAN BEHERA", rel:"MURALIDHAR BEHERA", relation:"Father"},
+        {sl:"29", epic:"JYR1953355", name:"AJAY KUMAR BARIKI", rel:"BIPIN BIHARI BARIKI", relation:"Father"},
+        {sl:"30", epic:"JYR1953587", name:"KRUSHNA CHANDRA BARIKI", rel:"MADHAB BARIKI", relation:"Father"},
+        {sl:"31", epic:"OR/07/053/330534", name:"SUKANTI NAYAK", rel:"PABITRA NAYAK", relation:"Husband"},
+        {sl:"32", epic:"JYR1955913", name:"JAYANTI NAYAK", rel:"PRASANTA NAYAK", relation:"Husband"},
+        {sl:"33", epic:"OR/07/053/330538", name:"PRAMESH KUMAR BARIKI", rel:"BHIKARI BARIKI", relation:"Father"},
+        {sl:"34", epic:"JYR1953496", name:"NARAYAN BARIKI", rel:"BHASKAR BARIKI", relation:"Father"},
+        {sl:"35", epic:"OR/07/053/330544", name:"HIN BARIKI", rel:"NARAYAN BARIKI", relation:"Husband"},
+        {sl:"36", epic:"JYR1955830", name:"LAKSHMIDHAR BARIK", rel:"BHASKAR BARIK", relation:"Father"},
+        {sl:"37", epic:"SUJ1641315", name:"DUKADEB BISWAL", rel:"BALAKRUSHNA BISWAL", relation:"Father"},
+        {sl:"38", epic:"SUJ1641323", name:"KANAK BISWAL", rel:"SUKADEB BISWAL", relation:"Husband"},
+        {sl:"39", epic:"JYR1953967", name:"SANTILATA BISWAL", rel:"RAJAKISOR BISWAL", relation:"Husband"},
+        {sl:"40", epic:"JYR1953835", name:"MAMATA MALIK", rel:"KAILAS MALIK", relation:"Husband"},
+        {sl:"41", epic:"OR/07/053/330557", name:"PRAKASH MALIK", rel:"AMARESWAR MALIK", relation:"Father"},
+        {sl:"42", epic:"OR/07/053/330560", name:"RABI MALIK", rel:"DHADI MALIK", relation:"Husband"},
+        {sl:"43", epic:"JYR1953371", name:"KEDAR KUMAR MALIK", rel:"DHADESWAR MALIK", relation:"Father"},
+        {sl:"44", epic:"SUJ0127787", name:"KALANDI MALIK", rel:"DHADI MALIK", relation:"Father"},
+        {sl:"45", epic:"SUJ1275916", name:"ALEKHA MALIK", rel:"JAHAN MALIK", relation:"Father"},
+        {sl:"46", epic:"SUJ1427723", name:"BHABENI MALIK", rel:"ALEKHA MALIK", relation:"Husband"},
+        {sl:"47", epic:"JYR1954163", name:"ASOK KUMAR MALIK", rel:"ALEKHA MALIK", relation:"Father"},
+        {sl:"48", epic:"JYR1953942", name:"SANJUKTA BARIKI", rel:"SANATAN BARIK", relation:"Husband"},
+        {sl:"49", epic:"OR/07/053/330572", name:"JUDHISTHIR BARIK", rel:"CHANDRAMANI BARIK", relation:"Father"},
+        {sl:"50", epic:"JYR1954213", name:"GOBINDA BARIK", rel:"CHANDRAMANI BARIK", relation:"Father"},
+        {sl:"51", epic:"OR/07/053/330571", name:"RABINDRA BARIK", rel:"CHANDRAMANI BARIK", relation:"Father"},
+        {sl:"52", epic:"OR/07/053/330574", name:"MANORANJAN BARIK", rel:"CHANDRAMANI BARIK", relation:"Father"},
+        {sl:"53", epic:"OR/07/053/330573", name:"MALATI BARIK", rel:"JUDHISTHIR BARIK", relation:"Husband"},
+        {sl:"54", epic:"OR/07/053/330576", name:"MAMATA BARIK", rel:"RABINDRA BARIK", relation:"Husband"},
+        {sl:"55", epic:"JYR1953926", name:"SANGHAMITRA BARIKI", rel:"MANORANJAN BARIKI", relation:"Husband"},
+        {sl:"56", epic:"SUJ0428474", name:"SANDHYARANI BARIKI", rel:"GOBINDA CHANDRA BARIKI", relation:"Husband"},
+        {sl:"57", epic:"OR/07/053/330579", name:"JATADHARI SWAIN", rel:"ALEKHA SWAIN", relation:"Father"},
+        {sl:"58", epic:"OR/07/053/330583", name:"KRUSHNA RAUTARA", rel:"DAMODAR RAUTARA", relation:"Father"},
+        {sl:"59", epic:"JYR1953306", name:"KHULANA RAUTARA", rel:"KRUSHNACHANDRA RAUTARA", relation:"Husband"},
+        {sl:"60", epic:"SUJ1549898", name:"RUMA ROUT", rel:"HARIHAR ROUT", relation:"Husband"},
+        {sl:"61", epic:"OR/07/053/330587", name:"NILAMANI ROUT", rel:"GUNANIDHI ROUT", relation:"Father"},
+        {sl:"62", epic:"SUJ0127811", name:"KUNILATA ROUT", rel:"NILAMANI ROUT", relation:"Husband"},
+        {sl:"63", epic:"JYR2239168", name:"GITANJALI RAUTARA", rel:"RABINDRA RAUTARA", relation:"Husband"},
+        {sl:"64", epic:"SUJ0230532", name:"SUSANTA RAUTARA", rel:"HARIHAR RAUTARA", relation:"Father"},
+        {sl:"65", epic:"OR/07/053/330591", name:"BANSIDHAR RAUT", rel:"BHABAGRAHI RAUT", relation:"Father"},
+        {sl:"66", epic:"OR/07/053/330763", name:"SITA RAUT", rel:"NARENDRA RAUT", relation:"Husband"},
+        {sl:"67", epic:"OR/07/053/330598", name:"RABINDRA RAUTRAY", rel:"AMARESWAR RAUTRAY", relation:"Father"},
+        {sl:"68", epic:"SUJ0230540", name:"SUSANTA RAUTARA", rel:"NARENDRA ROUTARA", relation:"Father"},
+        {sl:"69", epic:"JYR1969690", name:"DIBAKAR RAUT", rel:"GAGAN BIHARI RAUT", relation:"Father"},
+        {sl:"70", epic:"OR/07/053/330607", name:"SITA RAUTARA", rel:"BARAJU RAUTARA", relation:"Husband"},
+        {sl:"71", epic:"OR/07/053/330608", name:"SANTOSH RAUTARA", rel:"GANGADHAR RAUTARA", relation:"Father"},
+        {sl:"72", epic:"JYR1953314", name:"KADAMBINI RAUTARA", rel:"SANTOSH RAUTARA", relation:"Husband"},
+        {sl:"73", epic:"SUJ1193630", name:"PRAKASH CHANDRA ROUTRAY", rel:"GANGADHAR RAUTARA", relation:"Father"},
+        {sl:"74", epic:"SUJ0428565", name:"SANJUKTA RAUTARA", rel:"KALANDI RAUTARA", relation:"Husband"},
+        {sl:"75", epic:"JYR2239515", name:"RAMESH RAUTARA", rel:"GANGADHAR RAUTARA", relation:"Father"},
+        {sl:"76", epic:"SUJ0473207", name:"ABHAY KUMAR RAUTARAY", rel:"RAGHUNATH RAUTARAY", relation:"Father"},
+        {sl:"77", epic:"SUJ0546929", name:"LOPAMUDRA RAUTARA", rel:"KSHIROD RAUTARA", relation:"Husband"},
+        {sl:"78", epic:"JYR1969682", name:"DEBENDRA BARIK", rel:"DAMODAR BARIK", relation:"Father"},
+        {sl:"79", epic:"JYR1953215", name:"DURGAPRASAD BARIK", rel:"ABHIMANYU BARIK", relation:"Father"},
+        {sl:"80", epic:"SUJ1584655", name:"NIRANJAN BARIK", rel:"NILAMANI BARIK", relation:"Father"},
+        {sl:"81", epic:"JYR1953702", name:"SAUDAMINI BARIK", rel:"NARENDRA BARIK", relation:"Husband"},
+        {sl:"82", epic:"JYR1445055", name:"KADAMBINI BARIK", rel:"NIRMAL BARIK", relation:"Husband"},
+        {sl:"83", epic:"SUJ0127829", name:"NIRMAL BARIK", rel:"NILAMANI BARIK", relation:"Father"},
+        {sl:"84", epic:"JYR1953207", name:"BIBHUTI BHUSHAN BARIK", rel:"NILAMANI BARIK", relation:"Father"},
+        {sl:"85", epic:"JYR1445071", name:"NARAHARI BARIK", rel:"RAJAKISOR BARIK", relation:"Father"},
+        {sl:"86", epic:"JYR1954031", name:"RATNAKAR BARIK", rel:"RAJAKISOR BARIK", relation:"Father"},
+        {sl:"87", epic:"OR/07/053/330631", name:"PITABAS BARIK", rel:"SHRICHANDAN BARIK", relation:"Father"},
+        {sl:"88", epic:"OR/07/053/330633", name:"BASUDEV BARIK", rel:"PITABAS BARIK", relation:"Father"},
+        {sl:"89", epic:"SUJ0154963", name:"PRANATI BARIK", rel:"BASUDEV BARIK", relation:"Husband"},
+        {sl:"90", epic:"JYR1605237", name:"SANJAY KUMAR BARIK", rel:"INDRAMANI BARIK", relation:"Father"},
+        {sl:"91", epic:"JYR1969898", name:"SWARNNALATA BARIK", rel:"DILLIP KUMAR BARIK", relation:"Husband"},
+        {sl:"92", epic:"OR/07/053/330640", name:"PADMACHARAN BARIK", rel:"PURNNACHANDRA BARIK", relation:"Father"},
+        {sl:"93", epic:"SUJ1575943", name:"BIJAY BARIKI", rel:"INDRAMANI BARIKI", relation:"Father"},
+        {sl:"94", epic:"JYR1955889", name:"MAMATA BARIK", rel:"PADMACHARAN BARIK", relation:"Husband"},
+        {sl:"95", epic:"OR/07/053/330637", name:"GANI BARIK", rel:"PURNNA BARIK", relation:"Husband"},
+        {sl:"96", epic:"JYR1953512", name:"SABITA BARIKI", rel:"BIJAY BARIKI", relation:"Husband"},
+        {sl:"97", epic:"OR/07/053/330641", name:"BICHITRA BARIK", rel:"PURNNACHANDRA BARIK", relation:"Father"},
+        {sl:"98", epic:"JYR1954460", name:"DUKHISHYAM BARIKI", rel:"PURNA CHANDRA BARIKI", relation:"Father"},
+        {sl:"99", epic:"SUJ1575836", name:"RANJANA BARIKI", rel:"NIRANJAN BARIKI", relation:"Husband"},
+        {sl:"100", epic:"OR/07/053/330644", name:"NIRANJAN BARIKI", rel:"JAMBU BARIKI", relation:"Father"},
+        {sl:"101", epic:"JYR1953546", name:"AMULYA KUMAR BARIKI", rel:"NIRANJAN BARIKI", relation:"Father"},
+        {sl:"102", epic:"JYR1955897", name:"SAMPAD BARIK", rel:"NIRANJAN BARIK", relation:"Father"},
+        {sl:"103", epic:"OR/07/053/330647", name:"SHASI JENA", rel:"BABAJI JENA", relation:"Husband"},
+        {sl:"104", epic:"JYR1954262", name:"SADASIB JENA", rel:"GAJENDRA JENA", relation:"Father"},
+        {sl:"105", epic:"JYR1445048", name:"DIBAKAR JENA", rel:"BABAJI JENA", relation:"Father"},
+        {sl:"106", epic:"JYR1953322", name:"TAPAN KUMAR JENA", rel:"GAJENDRA JENA", relation:"Father"},
+        {sl:"107", epic:"OR/07/053/330650", name:"PANKAJ CHARAN JENA", rel:"BALAKRUSHNA JENA", relation:"Father"},
+        {sl:"108", epic:"JYR1953223", name:"AKSHAY KUMAR JENA", rel:"PANKAJ JENA", relation:"Father"},
+        {sl:"109", epic:"JYR1954247", name:"AMIY JENA", rel:"PANKAJ JENA", relation:"Father"},
+        {sl:"110", epic:"JYR1954155", name:"SUSANTA JENA", rel:"INDRAMANI JENA", relation:"Father"},
+        {sl:"111", epic:"JYR1953272", name:"SISIRA JENA", rel:"CHITTARANJAN JENA", relation:"Husband"},
+        {sl:"112", epic:"OR/07/053/330658", name:"CHITTARANJAN JENA", rel:"SURENDRA JENA", relation:"Father"},
+        {sl:"113", epic:"JYR1953231", name:"NANDA KISHOR JENA", rel:"SURENDRA JENA", relation:"Father"},
+        {sl:"114", epic:"OR/07/053/330661", name:"TARAMANI RAUTARA", rel:"LOKANATH RAUTARA", relation:"Husband"},
+        {sl:"115", epic:"SUJ1584770", name:"ACHUTA NARAYAN ROUTRAY", rel:"LOKANATH RAUTARA", relation:"Father"},
+        {sl:"116", epic:"SUJ1617877", name:"AKSHAYA KUMAR ROUTARAY", rel:"LOKANATHA ROUTARAY", relation:"Father"},
+        {sl:"117", epic:"SUJ1371350", name:"SUKANTI ROUTRAY", rel:"ANANTA KISHORE ROUTRAY", relation:"Husband"},
+        {sl:"118", epic:"SUJ1357649", name:"PRAKASH CHANDRA BISWAL", rel:"PADMALABH BISWAL", relation:"Father"},
+        {sl:"119", epic:"SUJ1357656", name:"JAYANTI BISWAL", rel:"PRAKASH BISWAL", relation:"Husband"},
+        {sl:"120", epic:"SUJ1195502", name:"PARSURAM BISWAL", rel:"PADMALABH BISWAL", relation:"Father"},
+        {sl:"121", epic:"JYR1969914", name:"MANORAMA BISWAL", rel:"SANATAN BISWAL", relation:"Husband"},
+        {sl:"122", epic:"SUJ1279983", name:"BANALATA BISWAL", rel:"CHITRASEN BISWAL", relation:"Husband"},
+        {sl:"123", epic:"SUJ0546945", name:"MANIJA BISWAL", rel:"CHITRASEN BISWAL", relation:"Father"},
+        {sl:"124", epic:"OR/07/053/330685", name:"HARIHAR BISWAL", rel:"KSHETRAMOHAN BISWAL", relation:"Father"},
+        {sl:"125", epic:"OR/07/053/330686", name:"HARAPRIYA BISWAL", rel:"HARIHAR BISWAL", relation:"Husband"},
+        {sl:"126", epic:"JYR1953595", name:"MANAS KUMAR BISWAL", rel:"HARIHAR BISWAL", relation:"Father"},
+        {sl:"127", epic:"OR/07/053/330690", name:"ATUL BISWAL", rel:"BABAJI BISWAL", relation:"Husband"},
+        {sl:"128", epic:"OR/07/053/330692", name:"BHABENI BISWAL", rel:"RAGHUNATH BISWAL", relation:"Husband"},
+        {sl:"129", epic:"OR/07/053/330693", name:"NIRANJAN BISWAL", rel:"RAGHUNATH BISWAL", relation:"Father"},
+        {sl:"130", epic:"JYR1969872", name:"KSHIROD CHANDRA BISWAL", rel:"RAGHUNATH BISWAL", relation:"Father"},
+        {sl:"131", epic:"SUJ1618149", name:"GOURANGA SWAIN", rel:"BANAMALI SWAIN", relation:"Father"},
+        {sl:"132", epic:"JYR1955772", name:"BINU SWAIN", rel:"GAURANGA CHARAN SWAIN", relation:"Husband"},
+        {sl:"133", epic:"JYR1953249", name:"BHASKAR BISWAL", rel:"DHANESWAR BISWAL", relation:"Father"},
+        {sl:"134", epic:"SUJ1523133", name:"PRAMESH BISWAL", rel:"DHANESWAR BISWAL", relation:"Father"},
+        {sl:"135", epic:"SUJ1433994", name:"MAHESWAR BISWAL", rel:"DHANESWAR BISWAL", relation:"Father"},
+        {sl:"136", epic:"SUJ1280726", name:"RAMAMANI BISWAL", rel:"MAHESWAR BISWAL", relation:"Husband"},
+        {sl:"137", epic:"SUJ1439900", name:"LOCHAN BISWAL", rel:"BHASKAR BISWAL", relation:"Husband"},
+        {sl:"138", epic:"JYR1953447", name:"MANJULATA BISWAL", rel:"PRAMESH BISWAL", relation:"Husband"},
+        {sl:"139", epic:"OR/07/053/330706", name:"KASINATH BISWAL", rel:"PRABHAKAR BISWAL", relation:"Father"},
+        {sl:"140", epic:"OR/07/053/330707", name:"KANAKALATA BISWAL", rel:"KASINATH BISWAL", relation:"Husband"},
+        {sl:"141", epic:"JYR1954379", name:"KALANDI CHARANA BISWAL", rel:"KASINATH BISWAL", relation:"Father"},
+        {sl:"142", epic:"JYR1954361", name:"BIRANCHI BISWAL", rel:"KASINATH BISWAL", relation:"Father"},
+        {sl:"143", epic:"JYR1953389", name:"LAXMIDHAR PATRA", rel:"ANAM PATRA", relation:"Father"},
+        {sl:"144", epic:"JYR1954437", name:"JITENDRA PATRA", rel:"LAKSHMIDHAR PATRA", relation:"Father"},
+        {sl:"145", epic:"JYR1953686", name:"UPENDRA KUMAR PATRA", rel:"LAKSHMIDHAR PATRA", relation:"Father"},
+        {sl:"146", epic:"SUJ1577279", name:"MANJULATA SWAIN", rel:"LAKSHMIDHAR SWAIN", relation:"Husband"},
+        {sl:"147", epic:"JYR1953645", name:"MAMATA BISWAL", rel:"DEBENDRA BISWAL", relation:"Husband"},
+        {sl:"148", epic:"OR/07/053/330750", name:"DEBENDRA BISWAL", rel:"RATNAKAR BISWAL", relation:"Father"},
+        {sl:"149", epic:"OR/07/053/330713", name:"CHAMPA BEWA", rel:"CHATURBHUI BISWAL", relation:"Husband"},
+        {sl:"150", epic:"OR/07/053/330715", name:"LINGARAJ BISWAL", rel:"CHATURBHUI BISWAL", relation:"Father"},
+        {sl:"151", epic:"JYR1953637", name:"KALPANA BISWAL", rel:"LINGARAJ BISWAL", relation:"Husband"},
+        {sl:"152", epic:"SUJ0779223", name:"SUKADEV BISWAL", rel:"CHARTUBHUJA BISWAL", relation:"Father"},
+        {sl:"153", epic:"JYR1954353", name:"BINOD BISWAL", rel:"CHATURBHUI BISWAL", relation:"Father"},
+        {sl:"154", epic:"JYR1969856", name:"KARNNA BISWAL", rel:"CHATURBHUI BISWAL", relation:"Father"},
+        {sl:"155", epic:"OR/07/053/330717", name:"LATA BISWAL", rel:"PRAPHUL BISWAL", relation:"Husband"},
+        {sl:"156", epic:"SUJ1342518", name:"KALANDI BISWAL", rel:"PRAPHUL BISWAL", relation:"Father"},
+        {sl:"157", epic:"OR/07/053/330719", name:"RAMAMANI BISWAL", rel:"KALANDI BISWAL", relation:"Husband"},
+        {sl:"158", epic:"OR/07/053/330720", name:"SIB BISWAL", rel:"PRAPHUL BISWAL", relation:"Father"},
+        {sl:"159", epic:"SUJ0779231", name:"BABAJI BISWAL", rel:"PRAFULLA BISWAL", relation:"Father"},
+        {sl:"160", epic:"OR/07/053/330723", name:"ALOK RAUTARA", rel:"ADIKANDA RAUTARA", relation:"Father"},
+        {sl:"161", epic:"OR/07/053/330724", name:"JYOTIRANJAN RAUTARAY", rel:"ADIKANDA RAUTARAY", relation:"Father"},
+        {sl:"162", epic:"OR/07/053/330725", name:"MANOJ RAUTARAY", rel:"ADIKANDA RAUTARAY", relation:"Father"},
+        {sl:"163", epic:"OR/07/053/330727", name:"PARBATI RAUTARA", rel:"GOBINDA RAUTARA", relation:"Husband"},
+        {sl:"164", epic:"OR/07/053/330729", name:"SAMIR RAUTARA", rel:"GOBINDA RAUTARA", relation:"Father"},
+        {sl:"165", epic:"JYR1969716", name:"SIPRA RAUTARA", rel:"SAMIR RAUTARA", relation:"Husband"},
+        {sl:"166", epic:"JYR1955798", name:"KEDAR RAUTARA", rel:"GOBINDA RAUTARA", relation:"Father"},
+        {sl:"167", epic:"JYR1954320", name:"ANANTA KISHORE ROUTRAY", rel:"ARJUN ROUTRAY", relation:"Father"},
+        {sl:"168", epic:"SUJ0230565", name:"MAHENDRA MALLA", rel:"PHAGU MALLA", relation:"Father"},
+        {sl:"169", epic:"SUJ1354737", name:"PRAMESH KUMAR MALLA", rel:"BHASKAR MALLA", relation:"Father"},
+        {sl:"170", epic:"SUJ1450378", name:"BANITA KUMARI DEI", rel:"MAHENDRA MALLA", relation:"Husband"},
+        {sl:"171", epic:"OR/07/053/332009", name:"ANITA MALLA", rel:"PRAMESH KUMAR MALLA", relation:"Husband"},
+        {sl:"172", epic:"JYR1955558", name:"SARMISTHA MALLA", rel:"PRABIR KUMAR MALLA", relation:"Husband"},
+        {sl:"173", epic:"OR/07/053/332013", name:"PADMABATI BEWA", rel:"APARTTI BHOL", relation:"Husband"},
+        {sl:"174", epic:"SUJ0292292", name:"KARTTIK BHOL", rel:"APARTTI BHOL", relation:"Father"},
+        {sl:"175", epic:"SUJ1247451", name:"KETABUN BIBI", rel:"MAGA KHAN", relation:"Husband"},
+        {sl:"176", epic:"SUJ1266410", name:"ABAAS KHAN", rel:"GUTU KHAN", relation:"Father"},
+        {sl:"177", epic:"SUJ1266394", name:"KALIMA BIBI", rel:"ABAAS KHAN", relation:"Husband"},
+        {sl:"178", epic:"JYR2239267", name:"SIDDIK KHAN", rel:"MANGA KHAN", relation:"Father"},
+        {sl:"179", epic:"OR/07/053/332024", name:"HOSEN KHAN", rel:"MANSUR KHAN", relation:"Father"},
+        {sl:"180", epic:"SUJ1495191", name:"SAHIRUN BIBI", rel:"AMARULA KHAN", relation:"Husband"},
+        {sl:"181", epic:"JYR1955228", name:"OHID KHAN", rel:"AMULA KHAN", relation:"Father"},
+        {sl:"182", epic:"JYR1955350", name:"TAJUN BIBI", rel:"MOBI KHAN", relation:"Husband"},
+        {sl:"183", epic:"SUJ0799692", name:"FAKU KHAN", rel:"IBU KHAN", relation:"Father"},
+        {sl:"184", epic:"OR/07/053/332041", name:"MAHIRUN BIBI", rel:"PHAKU KHAN", relation:"Husband"},
+        {sl:"185", epic:"JYR1955426", name:"SURUMA BIBI", rel:"YAKUB KHAN", relation:"Husband"},
+        {sl:"186", epic:"SUJ1023332", name:"TAMINA BIBI", rel:"MEHEBUB KHAN", relation:"Husband"},
+        {sl:"187", epic:"JYR1969575", name:"PHIROJ KHAN", rel:"MEHEBUB KHAN", relation:"Father"},
+        {sl:"188", epic:"JYR1955186", name:"SEK JUMA", rel:"IDAL", relation:"Father"},
+        {sl:"189", epic:"SUJ1422302", name:"SK SAKHAWAT", rel:"IDAL", relation:"Father"},
+        {sl:"190", epic:"SUJ1272145", name:"RAHATUN BIBI", rel:"SK SADULA", relation:"Husband"},
+        {sl:"191", epic:"SUJ1141720", name:"SK ABUBAKAR SIDDIQUE", rel:"SK SADULA", relation:"Father"},
+        {sl:"192", epic:"SUJ1575315", name:"GULJARI BIBI", rel:"SK. ABUBAKAR SIDDIQUE", relation:"Husband"},
+        {sl:"193", epic:"JYR1955467", name:"SEK HUSEN", rel:"SEK SAIDU", relation:"Father"},
+        {sl:"194", epic:"OR/07/053/332058", name:"KHATUN BIBI", rel:"HUSEN", relation:"Husband"},
+        {sl:"195", epic:"JYR1955434", name:"ASABUN BEGUM", rel:"SEK HUSEN", relation:"Father"},
+        {sl:"196", epic:"OR/07/053/332059", name:"SEK RABUL", rel:"HUSEN", relation:"Father"},
+        {sl:"197", epic:"SUJ1126424", name:"REHELU BIBI", rel:"RABUL", relation:"Husband"},
+        {sl:"198", epic:"SUJ1126341", name:"TALAMUN BIBI", rel:"KEPHATULA", relation:"Husband"},
+        {sl:"199", epic:"SUJ1125186", name:"SEK KEPHATULA", rel:"PHADU", relation:"Father"},
+        {sl:"200", epic:"OR/07/053/332063", name:"JAMIN BEWA", rel:"TIKA", relation:"Husband"},
+        {sl:"201", epic:"OR/07/053/332066", name:"KUNI BIBI", rel:"HEDATULA", relation:"Husband"},
+        {sl:"202", epic:"JYR1955178", name:"SEK DAUD", rel:"SEK TIKA", relation:"Father"},
+        {sl:"203", epic:"JYR1422344", name:"S K AJAMAT", rel:"S K KAIFAT", relation:"Father"},
+        {sl:"204", epic:"SUJ0230573", name:"SEK PHARUK", rel:"SEK TIKA", relation:"Father"},
+        {sl:"205", epic:"OR/07/053/332065", name:"SHEKH HEDATULA", rel:"PHDDU SHEKH", relation:"Father"},
+        {sl:"206", epic:"JYR1955574", name:"SEK ASAN", rel:"SEK KEPHATULA", relation:"Father"},
+        {sl:"207", epic:"OR/07/053/332553", name:"JAHANGIR KHAN", rel:"RASHID KHAN", relation:"Father"},
+        {sl:"208", epic:"SUJ0799742", name:"KALA KHAN", rel:"MAJID KHAN", relation:"Father"},
+        {sl:"209", epic:"SUJ1167600", name:"GEHLEI BIBI", rel:"ISAMAIL", relation:"Husband"},
+        {sl:"210", epic:"OR/07/053/332099", name:"ISADU KHAN", rel:"SOLI KHAN", relation:"Father"},
+        {sl:"211", epic:"JYR2239820", name:"JABIR KHAN", rel:"ISMAIL KHAN", relation:"Father"},
+        {sl:"212", epic:"OR/07/053/332096", name:"ISMAIL KHAN", rel:"SOLI KHAN", relation:"Father"},
+        {sl:"213", epic:"OR/07/053/332102", name:"MINA BEWA", rel:"ISMAIL KHAN", relation:"Husband"},
+        {sl:"214", epic:"OR/07/053/332103", name:"MANAN KHAN", rel:"ISMAIL KHAN", relation:"Father"},
+        {sl:"215", epic:"OR/07/053/332104", name:"GUJURATUN BIBI", rel:"MANAN KHAN", relation:"Husband"},
+        {sl:"216", epic:"JYR1955194", name:"HASINA BIBI", rel:"KHALIL KHAN", relation:"Husband"},
+        {sl:"217", epic:"JYR1955244", name:"KHALIL KHAN", rel:"IS MAIL KHAN", relation:"Father"},
+        {sl:"218", epic:"JYR1955202", name:"HOSEN KHAN", rel:"MANAN KHAN", relation:"Father"},
+        {sl:"219", epic:"OR/07/053/332107", name:"SAPHIR KHAN", rel:"JOGI KHAN", relation:"Father"},
+        {sl:"220", epic:"JYR2239457", name:"ISALAM KHAN", rel:"BERAM KHAN", relation:"Father"},
+        {sl:"221", epic:"JYR1955491", name:"KELU KHAN", rel:"SAPHIR KHAN", relation:"Father"},
+        {sl:"222", epic:"OR/07/053/332113", name:"ANUAR KHAN", rel:"GANU KHAN", relation:"Father"},
+        {sl:"223", epic:"OR/07/053/332114", name:"MUNAAR KHAN", rel:"GANU KHAN", relation:"Father"},
+        {sl:"224", epic:"JYR1969542", name:"RAMINA BIBI", rel:"ANUAR KHAN", relation:"Husband"},
+        {sl:"225", epic:"JYR1955483", name:"ISALAM SA", rel:"RIAUDDIN SA", relation:"Father"},
+        {sl:"226", epic:"SUJ1428879", name:"MUNA BIBI", rel:"ISLAM", relation:"Husband"},
+        {sl:"227", epic:"OR/07/053/332126", name:"TAJUSA", rel:"INAT", relation:"Father"},
+        {sl:"228", epic:"JYR2239333", name:"AJI MUDDIN SA", rel:"TAJU SA", relation:"Father"},
+        {sl:"229", epic:"JYR1969658", name:"KHALIDA BIBI", rel:"AJIM UDDIN SA", relation:"Husband"},
+        {sl:"230", epic:"JYR2246981", name:"SAMASUDIN SA", rel:"TAJU SA", relation:"Father"},
+        {sl:"231", epic:"JYR2239929", name:"PHARIDA BIBI", rel:"SAMASUDDIN SHA", relation:"Husband"},
+        {sl:"232", epic:"JYR2239234", name:"SALIM SA", rel:"KARIM SA", relation:"Father"},
+        {sl:"233", epic:"OR/07/053/332133", name:"EKARAM SA", rel:"INAS SA", relation:"Father"},
+        {sl:"234", epic:"SUJ1447853", name:"PHARATUN BIBI", rel:"EKARAM SA", relation:"Husband"},
+        {sl:"235", epic:"JYR1955343", name:"ABU SA", rel:"EKRAM SA", relation:"Father"},
+        {sl:"236", epic:"JYR1955210", name:"NABEI SA", rel:"EKRAM SA", relation:"Father"},
+        {sl:"237", epic:"SUJ1617067", name:"JALIL SHA", rel:"MURAD SHA", relation:"Father"},
+        {sl:"238", epic:"JYR1955509", name:"KHALIL SA", rel:"MURAD SA", relation:"Father"},
+        {sl:"239", epic:"OR/07/053/332138", name:"SAKILA BIBI", rel:"KHALIL SA", relation:"Husband"},
+        {sl:"240", epic:"JYR1969666", name:"SAJAN SA", rel:"KHALIL SA", relation:"Father"},
+        {sl:"241", epic:"OR/07/053/332140", name:"MANGA SA", rel:"MURA SA", relation:"Father"},
+        {sl:"242", epic:"JYR2239366", name:"SAKAT SA", rel:"MANGA SA", relation:"Father"},
+        {sl:"243", epic:"JYR1969674", name:"SAHID KHAN", rel:"BARAKU KHAN", relation:"Father"},
+        {sl:"244", epic:"JYR1954585", name:"NAJAMA BIBI", rel:"SAIDI KHAN", relation:"Husband"},
+        {sl:"245", epic:"JYR1955657", name:"JAHIR KHAN", rel:"NAKU KHAN", relation:"Father"},
+        {sl:"246", epic:"OR/07/053/332151", name:"CHHAKU KHAN", rel:"BALA KHAN", relation:"Father"},
+        {sl:"247", epic:"OR/07/053/332152", name:"MAJABUN BIBI", rel:"CHHAKU KHAN", relation:"Husband"},
+        {sl:"248", epic:"JYR1969591", name:"SARIF KHAN", rel:"CHHAKU KHAN", relation:"Father"},
+        {sl:"249", epic:"OR/07/053/332118", name:"INUS KHAN", rel:"BULA KHAN", relation:"Father"},
+        {sl:"250", epic:"SUJ0785345", name:"KINU KHAN", rel:"BULA KHAN", relation:"Father"},
+        {sl:"251", epic:"SUJ1615095", name:"HAYATUN BIBI", rel:"INUSH KHAN", relation:"Husband"},
+        {sl:"252", epic:"JYR2239739", name:"HAMIDA BIBI", rel:"KINU KHAN", relation:"Husband"},
+        {sl:"253", epic:"SUJ0386532", name:"IBRAHIM KHAN", rel:"KINU KHAN", relation:"Father"},
+        {sl:"254", epic:"JYR1955392", name:"IDRISH KHAN", rel:"ENUS KHAN", relation:"Father"},
+        {sl:"255", epic:"SUJ1120161", name:"KEDARESWAR PRADHAN", rel:"GANDHARBA PRADHAN", relation:"Father"},
+        {sl:"256", epic:"SUJ1616739", name:"SHAKUNTALA PRADHAN", rel:"KEDARESWAR PRADHAN", relation:"Husband"},
+        {sl:"257", epic:"OR/07/053/332158", name:"PRABIR KUMAR PRADHAN", rel:"KESHAB PRADHAN", relation:"Father"},
+        {sl:"258", epic:"OR/07/053/332159", name:"PRAFULLA PRADHAN", rel:"PRABIR KUMAR PRADHAN", relation:"Husband"},
+        {sl:"259", epic:"OR/07/053/332160", name:"MANDARADHAR PRADHAN", rel:"KESHAB PRADHAN", relation:"Father"},
+        {sl:"260", epic:"OR/07/053/332161", name:"MANOJAKUMAR PRADHAN", rel:"KESHAB PRADHAN", relation:"Father"},
+        {sl:"261", epic:"JYR1955046", name:"RINARANI PRADHAN", rel:"MANDARADHAR PRADHAN", relation:"Husband"},
+        {sl:"262", epic:"OR/07/053/332163", name:"RANGA PRADHAN", rel:"AMARESWAR PRADHAN", relation:"Husband"},
+        {sl:"263", epic:"OR/07/053/332164", name:"ARABINDA PRADHAN", rel:"AMARESWAR PRADHAN", relation:"Father"},
+        {sl:"264", epic:"JYR1955020", name:"PRATIMA PRADHAN", rel:"ARABINDA PRADHAN", relation:"Husband"},
+        {sl:"265", epic:"JYR1954890", name:"ALOK KUMAR PRADHAN", rel:"AMARESWAR PRADHAN", relation:"Father"},
+        {sl:"266", epic:"JYR1954908", name:"MANASI DEI", rel:"ALOK CHANDRA PRADHAN", relation:"Husband"},
+        {sl:"267", epic:"SUJ0127969", name:"ASHOK KUMAR PRADHAN", rel:"AMARESWAR PRADHAN", relation:"Father"},
+        {sl:"268", epic:"JYR1955277", name:"ANANTA CHARAN PRADHAN", rel:"AMARESWAR PRADHAN", relation:"Father"},
+        {sl:"269", epic:"OR/07/053/332168", name:"DWIJABAR PRADHAN", rel:"DIBAKAR PRADHAN", relation:"Father"},
+        {sl:"270", epic:"SUJ1275627", name:"NIRMALA PRADHAN", rel:"DWIJABAR PRADHAN", relation:"Husband"},
+        {sl:"271", epic:"JYR1955095", name:"PABITRA PRADHAN", rel:"HAREKRUSHNA PRADHAN", relation:"Father"},
+        {sl:"272", epic:"JYR1955061", name:"SABITA PRADHAN", rel:"PABITRA PRADHAN", relation:"Husband"},
+        {sl:"273", epic:"OR/07/053/332173", name:"BICHITRANANDA PRADHAN", rel:"HAREKRUSHNA PRADHAN", relation:"Father"},
+        {sl:"274", epic:"OR/07/053/332178", name:"SIBABRAT MALLA", rel:"SARBESWAR MALLA", relation:"Father"},
+        {sl:"275", epic:"OR/07/053/332179", name:"NIRUPAMA MALLA", rel:"SIBABRATA MALLA", relation:"Husband"},
+        {sl:"276", epic:"JYR1954593", name:"SANGRAM KUMAR MALLA", rel:"SARBESWAR MALLA", relation:"Father"},
+        {sl:"277", epic:"JYR1954569", name:"SANJAY KUMAR MALLA", rel:"SARBESWAR MALLA", relation:"Father"},
+        {sl:"278", epic:"SUJ1447879", name:"LATA DEI", rel:"RAMESH PRADHAN", relation:"Husband"},
+        {sl:"279", epic:"JYR2239259", name:"RABINDRA PRADHAN", rel:"RAMESH PRADHAN", relation:"Father"},
+        {sl:"280", epic:"OR/07/053/332185", name:"HEMALATA PRADHAN", rel:"PRAMESH PRADHAN", relation:"Husband"},
+        {sl:"281", epic:"SUJ0230581", name:"UMAKANTA PRADHAN", rel:"PRAMESH PRADHAN", relation:"Father"},
+        {sl:"282", epic:"SUJ1120179", name:"RAJAKISOR PRADHAN", rel:"KRUSHNACHANDRA PRADHAN", relation:"Father"},
+        {sl:"283", epic:"SUJ1576297", name:"NISHAMANI PRADHAN", rel:"RAJKISHOR PRADHAN", relation:"Husband"},
+        {sl:"284", epic:"OR/07/053/332189", name:"JEMAMANI PRADHAN", rel:"GAGAN BIHARI PRADHAN", relation:"Husband"},
+        {sl:"285", epic:"OR/07/053/332190", name:"SUDHIR KUMAR PRADHAN", rel:"GAGAN BIHARI PRADHAN", relation:"Father"},
+        {sl:"286", epic:"OR/07/053/332191", name:"RANJULATA PRADHAN", rel:"SUDHIR KUMAR PRADHAN", relation:"Husband"},
+        {sl:"287", epic:"OR/07/053/332532", name:"KSHIROD KUMAR PRADHAN", rel:"GAGAN BIHARI PRADHAN", relation:"Father"},
+        {sl:"288", epic:"JYR1954965", name:"BASANTI PRADHAN", rel:"KSHIROD PRADHAN", relation:"Husband"},
+        {sl:"289", epic:"OR/07/053/332193", name:"BIPINABIHARI PRADHAN", rel:"SUDARSHAN PRADHAN", relation:"Father"},
+        {sl:"290", epic:"SUJ1331206", name:"SACHINDRANATH PRADHAN", rel:"BIPIN PRADHAN", relation:"Father"},
+        {sl:"291", epic:"OR/07/053/332196", name:"GITARANI PRADHAN", rel:"SACHINDRANATH PRADHAN", relation:"Husband"},
+        {sl:"292", epic:"OR/07/053/332547", name:"JACHINDRA NATH PRADHAN", rel:"NABAGHAN PRADHAN", relation:"Father"},
+        {sl:"293", epic:"OR/07/053/332201", name:"BICHITRANANDA PRADHAN", rel:"NABAGHAN PRADHAN", relation:"Father"},
+        {sl:"294", epic:"OR/07/053/332200", name:"KAMALA PRADHAN", rel:"JACHINDRA NATH PRADHAN", relation:"Husband"},
+        {sl:"295", epic:"JYR1954981", name:"NIRUPAMA PRADHAN", rel:"BICHITRANANDA PRADHAN", relation:"Husband"},
+        {sl:"296", epic:"OR/07/053/332204", name:"PABITRA PRADHAN", rel:"NABAGHAN PRADHAN", relation:"Father"},
+        {sl:"297", epic:"JYR1954973", name:"GITANJALI PRADHAN", rel:"PABITRA PRADHAN", relation:"Husband"},
+        {sl:"298", epic:"JYR1955269", name:"PRASANTA KUMAR PRADHAN", rel:"JATINDRA KUMAR PRADHAN", relation:"Father"},
+        {sl:"299", epic:"JYR1955152", name:"SUKANTA KUMAR PRADHAN", rel:"JATINDRA KUMAR PRADHAN", relation:"Father"},
+        {sl:"300", epic:"OR/07/053/332206", name:"KANAK MALLA", rel:"GAGAN BIHARI MALLA", relation:"Husband"},
+        {sl:"301", epic:"OR/07/053/332207", name:"RABINDRA KUMAR MALLA", rel:"GAGAN BIHARI MALLA", relation:"Father"},
+        {sl:"302", epic:"OR/07/053/332208", name:"SWADHIN MALLA", rel:"RABINDRA KUMAR MALLA", relation:"Husband"},
+        {sl:"303", epic:"OR/07/053/332209", name:"BHIMASEN MALLA", rel:"GAGAN BIHARI MALLA", relation:"Father"},
+        {sl:"304", epic:"SUJ0386540", name:"MINA MALLA", rel:"BHIMASEN MALLA", relation:"Husband"},
+        {sl:"305", epic:"OR/07/053/332215", name:"NARESH CHANDRA BHOLA", rel:"BUDHANATH BHOLA", relation:"Father"},
+        {sl:"306", epic:"JYR1954775", name:"MAMATA BHOL", rel:"PARESH KUMAR BHOL", relation:"Husband"},
+        {sl:"307", epic:"OR/07/053/332217", name:"KAHNU CHARAN BHOL", rel:"BIDYADHAR BHOL", relation:"Father"},
+        {sl:"308", epic:"JYR1445030", name:"LAXMIPRIYA BHOL", rel:"NARESH CHANDRA BHOL", relation:"Husband"},
+        {sl:"309", epic:"OR/07/053/332219", name:"PARAMANANDA BHOL", rel:"DHOBEI BHOL", relation:"Father"},
+        {sl:"310", epic:"OR/07/053/332220", name:"KAMALA BHOL", rel:"PARAMANANDA BHOL", relation:"Husband"},
+        {sl:"311", epic:"SUJ1275460", name:"BRAHMANANDA BHOL", rel:"DHOBEI BHOL", relation:"Father"},
+        {sl:"312", epic:"SUJ1275445", name:"SAJANI BHOL", rel:"BRAHMANANDA BHOL", relation:"Husband"},
+        {sl:"313", epic:"SUJ0127985", name:"PARBESWAR BHOL", rel:"BANDHU BHOL", relation:"Father"},
+        {sl:"314", epic:"OR/07/053/332232", name:"JHULA BHOL", rel:"NANDA BHOL", relation:"Husband"},
+        {sl:"315", epic:"SUJ0386557", name:"NIRANJAN BHOL", rel:"NANDA BHOL", relation:"Father"},
+        {sl:"316", epic:"JYR2239556", name:"RINARANI BHOL", rel:"NIRANJAN BHOL", relation:"Husband"},
+        {sl:"317", epic:"JYR1969633", name:"KUMAR SAHU", rel:"SANATAN SAHU", relation:"Father"},
+        {sl:"318", epic:"OR/07/053/332236", name:"BHANU SAHU", rel:"KUMAR SAHU", relation:"Husband"},
+        {sl:"319", epic:"OR/07/053/332235", name:"DUHKHI BEWA", rel:"NAKUL SAHU", relation:"Husband"},
+        {sl:"320", epic:"OR/07/053/332238", name:"NABAGHAN SAHU", rel:"BHIM SAHU", relation:"Father"},
+        {sl:"321", epic:"OR/07/053/332239", name:"BASANTI SAHU", rel:"NABAGHAN SAHU", relation:"Husband"},
+        {sl:"322", epic:"OR/07/053/332242", name:"PRAMILA BEWA", rel:"RAJAKISOR", relation:"Husband"},
+        {sl:"323", epic:"SUJ1640440", name:"BRAHMANANDA MALLA", rel:"DUBA MALLA", relation:"Father"},
+        {sl:"324", epic:"SUJ0799528", name:"KUNTALA MALLA", rel:"BRAHMANANDA MALLA", relation:"Husband"},
+        {sl:"325", epic:"OR/07/053/332255", name:"UPENDRANATH MALLA", rel:"BHABAGRAHI MALLA", relation:"Father"},
+        {sl:"326", epic:"SUJ1615566", name:"SMT SABITA DEVI", rel:"UPENDRA NATH MALLA", relation:"Husband"},
+        {sl:"327", epic:"OR/07/053/332253", name:"SUKANTA KUMAR MALLA", rel:"BHABAGRAHI MALLA", relation:"Father"},
+        {sl:"328", epic:"SUJ0292300", name:"UMASHANKAR MALLA", rel:"BHABAGRAHI MALLA", relation:"Father"},
+        {sl:"329", epic:"OR/07/053/332259", name:"PITABAS KHATOI", rel:"AMARESWAR KHATOI", relation:"Father"},
+        {sl:"330", epic:"OR/07/053/332260", name:"PRAKASH CHANDRA KHATOI", rel:"AMARESWAR KHATOI", relation:"Father"},
+        {sl:"331", epic:"OR/07/053/332261", name:"MINATI KHATOI", rel:"PITABAS KHATOI", relation:"Husband"},
+        {sl:"332", epic:"JYR1954726", name:"KAUSHALYA KHATOI", rel:"PRAKASH CHANDRA KHATOI", relation:"Husband"},
+        {sl:"333", epic:"OR/07/053/332264", name:"KAILASH CHANDRA KHATOI", rel:"ALEKHA KHATOI", relation:"Father"},
+        {sl:"334", epic:"OR/07/053/332265", name:"BASANTI KHATOI", rel:"KAILAS CHANDRA KHATOI", relation:"Husband"},
+        {sl:"335", epic:"OR/07/053/332266", name:"PRAMESH KUMAR KHATOI", rel:"ALEKHA KHATOI", relation:"Father"},
+        {sl:"336", epic:"OR/07/053/332267", name:"DAMAYANTI KHATOI", rel:"PRAMESH KUMAR KHATOI", relation:"Husband"},
+        {sl:"337", epic:"SUJ1617851", name:"JUDHISTHIR KHATOI", rel:"ALEKHA KHATOI", relation:"Father"},
+        {sl:"338", epic:"OR/07/053/332538", name:"CHANDRASEKHAR KHATOI", rel:"GIRIDHARI KHATOI", relation:"Father"},
+        {sl:"339", epic:"JYR1955582", name:"BHAGABAT KHATOI", rel:"CHANDRAMANI KHATOI", relation:"Father"},
+        {sl:"340", epic:"OR/07/053/332278", name:"MADHABANANDA KHATOI", rel:"NARAYAN KHATOI", relation:"Father"},
+        {sl:"341", epic:"OR/07/053/332282", name:"PURNNACHANDRA HATI", rel:"KRUSHNACHANDRA HATI", relation:"Father"},
+        {sl:"342", epic:"OR/07/053/332283", name:"PRAMILA HATI", rel:"PURNNACHANDRA HATI", relation:"Husband"},
+        {sl:"343", epic:"OR/07/053/332284", name:"PRAKASH CHANDRA HATI", rel:"PURNNACHANDRA HATI", relation:"Father"},
+        {sl:"344", epic:"JYR2239770", name:"MANORAMA HATI", rel:"PRAKASH CHANDRA HATI", relation:"Husband"},
+        {sl:"345", epic:"OR/07/053/332287", name:"DILIP KUMAR SWAIN", rel:"PRAPHUL KUMAR SWAIN", relation:"Father"},
+        {sl:"346", epic:"OR/07/053/332288", name:"MANORAMA SWAIN", rel:"DILIP KUMAR SWAIN", relation:"Husband"},
+        {sl:"347", epic:"OR/07/053/332292", name:"UTTAM PADHIAR", rel:"KRUSHNACHANDRA PADHIARI", relation:"Husband"},
+        {sl:"348", epic:"OR/07/053/332293", name:"SURENDRA NATH PADHIARI", rel:"KRUSHNACHANDRA PADHIARI", relation:"Father"},
+        {sl:"349", epic:"JYR1954643", name:"BAJAYANTI PADHIARI", rel:"SURENDRA NATH PADHIARI", relation:"Husband"},
+        {sl:"350", epic:"SUJ1093640", name:"DEBENDRA PADHIARI", rel:"BANAMALI PADHIARI", relation:"Father"},
+        {sl:"351", epic:"SUJ1093632", name:"RENUBALA PADHIARI", rel:"DEBENDRA PADHIARI", relation:"Husband"},
+        {sl:"352", epic:"SUJ0230599", name:"RABINDRA NATHA PADHIARI", rel:"BANAMALI PADHIARI", relation:"Mother"},
+        {sl:"353", epic:"SUJ1495183", name:"JEMA PADHIHARI", rel:"MANGULI PADHIARI", relation:"Husband"},
+        {sl:"354", epic:"OR/07/053/332301", name:"MANGULI PADHIARI", rel:"ANAM PADHIARI", relation:"Father"},
+        {sl:"355", epic:"OR/07/053/332311", name:"BIJAYA KUMAR SWAIN", rel:"GHANASHYAM SWAIN", relation:"Father"},
+        {sl:"356", epic:"OR/07/053/332310", name:"SANJULATA SWAIN", rel:"AKSHAY KUMAR SWAIN", relation:"Husband"},
+        {sl:"357", epic:"OR/07/053/332312", name:"KUNILATA SWAIN", rel:"BIJAYAKUMAR SWAIN", relation:"Husband"},
+        {sl:"358", epic:"JYR1955145", name:"RASHMI KANT SWAIN", rel:"AKSHAY KUMAR SWAIN", relation:"Father"},
+        {sl:"359", epic:"JYR1969518", name:"NISIKANTA SWAIN", rel:"AKSHAY KUMAR SWAIN", relation:"Father"},
+        {sl:"360", epic:"OR/07/053/332315", name:"KARUNAKAR MALLA", rel:"PADMACHARAN MALLA", relation:"Father"},
+        {sl:"361", epic:"SUJ0918235", name:"SURENDRANATH MALLA", rel:"PADMACHARAN MALLA", relation:"Father"},
+        {sl:"362", epic:"OR/07/053/332318", name:"PITABAS MALLA", rel:"PADMACHARAN MALLA", relation:"Father"},
+        {sl:"363", epic:"OR/07/053/332320", name:"USARANI MALLA", rel:"KARUNAKAR MALLA", relation:"Husband"},
+        {sl:"364", epic:"OR/07/053/332319", name:"BICHITRANANDA MALLA", rel:"PADMACHARAN MALLA", relation:"Father"},
+        {sl:"365", epic:"OR/07/053/332321", name:"DHANI MALLA", rel:"SURENDRA MALLA", relation:"Husband"},
+        {sl:"366", epic:"OR/07/053/332322", name:"SAILABALA MALLA", rel:"PITABAS MALLA", relation:"Husband"},
+        {sl:"367", epic:"OR/07/053/332324", name:"PRABHATI MALLA", rel:"BICHITRANANDA MALLA", relation:"Husband"},
+        {sl:"368", epic:"JYR2239861", name:"DURGAPRASAD MALLA", rel:"KARUNAKAR MALLA", relation:"Father"},
+        {sl:"369", epic:"JYR1955087", name:"BIPRA KUMAR MALLA", rel:"BICHITRANANDA MALLA", relation:"Father"},
+        {sl:"370", epic:"OR/07/053/332540", name:"SANTOSH KUMAR KHATOI", rel:"NARENDRA KHATOI", relation:"Father"},
+        {sl:"371", epic:"JYR1954759", name:"NAMITA KHATOI", rel:"SANTOSH KHATOI", relation:"Husband"},
+        {sl:"372", epic:"JYR1954874", name:"MANAS KUMAR KHATOI", rel:"NARENDRA KUMAR KHATOI", relation:"Father"},
+        {sl:"373", epic:"SUJ0799676", name:"SUKANTA KUMAR MALLA", rel:"ANTARYAMI MALLA", relation:"Father"},
+        {sl:"374", epic:"OR/07/053/332326", name:"KELU PADHIARI", rel:"NATH PADHIARI", relation:"Father"},
+        {sl:"375", epic:"JYR1605203", name:"SHANKARSHAN PADHIARI", rel:"KELU PADHIARI", relation:"Father"},
+        {sl:"376", epic:"SUJ0128025", name:"NABAGHAN PADHIARI", rel:"KELU PADHIARI", relation:"Father"},
+        {sl:"377", epic:"JYR1955624", name:"PURNNACHANDRA RAUT", rel:"LOKANATH RAUT", relation:"Father"},
+        {sl:"378", epic:"JYR1955236", name:"PARTHA SARATHI ROUT", rel:"RAGHUNATH ROUT", relation:"Father"},
+        {sl:"379", epic:"OR/07/053/332335", name:"BICHITRANANDA ROUT", rel:"GOPINATH ROUT", relation:"Father"},
+        {sl:"380", epic:"SUJ1348630", name:"MINATI ROUT", rel:"BICHITRANANDA ROUT", relation:"Husband"},
+        {sl:"381", epic:"OR/07/053/332331", name:"JAGABANDHU ROUTH", rel:"LOKANATH ROUTH", relation:"Father"},
+        {sl:"382", epic:"SUJ0835991", name:"BISHNUPRIYA RAUT", rel:"PURNNACHANDRA RAUT", relation:"Husband"},
+        {sl:"383", epic:"OR/07/053/332337", name:"GANGADHAR RAUT", rel:"JAGABANDHU RAUT", relation:"Father"},
+        {sl:"384", epic:"SUJ0835983", name:"PRATIMA RAUT", rel:"GANGADHAR RAUT", relation:"Husband"},
+        {sl:"385", epic:"OR/07/053/332441", name:"AKSHAY KUMAR MALLA", rel:"HATABAR MALLA", relation:"Father"},
+        {sl:"386", epic:"OR/07/053/332442", name:"USARANI MALLA", rel:"AKSHAY KUMAR MALLA", relation:"Husband"},
+        {sl:"387", epic:"SUJ1190560", name:"BIJAY KUMAR MALLA", rel:"HATABAR MALLA", relation:"Father"},
+        {sl:"388", epic:"JYR1954742", name:"KALPANA MALLA", rel:"ABHIMANYU MALLA", relation:"Husband"},
+        {sl:"389", epic:"OR/07/053/332348", name:"PRAMOD KUMAR SWAIN", rel:"SIB SWAIN", relation:"Father"},
+        {sl:"390", epic:"OR/07/053/332353", name:"SHARAT KUMAR SWAIN", rel:"PRAMOD SWAIN", relation:"Father"},
+        {sl:"391", epic:"OR/07/053/332355", name:"SUKANTA KUMAR SWAIN", rel:"PRAMOD SWAIN", relation:"Father"},
+        {sl:"392", epic:"OR/07/053/332356", name:"BASANTA KUMAR SWAIN", rel:"BRUNDABAN SWAIN", relation:"Father"},
+        {sl:"393", epic:"OR/07/053/332357", name:"CHANDRASEKHAR SWAIN", rel:"GOPI SWAIN", relation:"Father"},
+        {sl:"394", epic:"OR/07/053/332360", name:"BIMALI SWAIN", rel:"CHANDRASEKHAR SWAIN", relation:"Husband"},
+        {sl:"395", epic:"OR/07/053/332358", name:"INDRAMANI SWAIN", rel:"GOPI SWAIN", relation:"Father"},
+        {sl:"396", epic:"OR/07/053/332361", name:"ABALI SWAIN", rel:"INDRAMANI SWAIN", relation:"Husband"},
+        {sl:"397", epic:"SUJ1481613", name:"KUNJALATA SWAIN", rel:"NETRANANDA SWAIN", relation:"Husband"},
+        {sl:"398", epic:"OR/07/053/332365", name:"DUSHMANTA KUMAR SWAIN", rel:"INDRAMANI SWAIN", relation:"Father"},
+        {sl:"399", epic:"OR/07/053/332367", name:"PRASANTA KUMAR SWAIN", rel:"INDRAMANI SWAIN", relation:"Father"},
+        {sl:"400", epic:"OR/07/053/332366", name:"ARAT KUMAR SWAIN", rel:"CHANDRA SEKHAR SWAIN", relation:"Father"},
+        {sl:"401", epic:"JYR1955293", name:"SUSANTA KUMAR SWAIN", rel:"INDRAMANI SWAIN", relation:"Father"},
+        {sl:"402", epic:"JYR1954809", name:"BIBHUNANANDA SWAIN", rel:"CHANDRASEKHAR SWAIN", relation:"Father"},
+        {sl:"403", epic:"JYR1955137", name:"DIPTIKANTA SWAIN", rel:"NETRANANDA SWAIN", relation:"Father"},
+        {sl:"404", epic:"OR/07/053/332368", name:"BENUDHAR SWAIN", rel:"RAMACHANDRA SWAIN", relation:"Father"},
+        {sl:"405", epic:"OR/07/053/332369", name:"PUNI SWAIN", rel:"BENUDHAR SWAIN", relation:"Husband"},
+        {sl:"406", epic:"OR/07/053/332371", name:"KUNILATA SWAIN", rel:"MANU SWAIN", relation:"Husband"},
+        {sl:"407", epic:"JYR1969492", name:"PABITRA SWAIN", rel:"MANU SWAIN", relation:"Father"},
+        {sl:"408", epic:"JYR1954668", name:"PRABHAT KUMAR SWAIN", rel:"BENU SWAIN", relation:"Father"},
+        {sl:"409", epic:"OR/07/053/332377", name:"BABAJI MATI", rel:"BASUDEB MATI", relation:"Father"},
+        {sl:"410", epic:"OR/07/053/332378", name:"CHHAYA MATI", rel:"BABAJI MATI", relation:"Husband"},
+        {sl:"411", epic:"OR/07/053/332380", name:"RAJAKISOR MATI", rel:"BASUDEB MATI", relation:"Father"},
+        {sl:"412", epic:"OR/07/053/332381", name:"RANJULATA MAJHI", rel:"RAJAKISOR MAJHI", relation:"Husband"},
+        {sl:"413", epic:"SUJ1120153", name:"BENUDHAR KHATOI", rel:"CHATURBHUI KHATOI", relation:"Father"},
+        {sl:"414", epic:"SUJ1480680", name:"SEBATI KHATOI", rel:"BENUDHAR KHATOI", relation:"Husband"},
+        {sl:"415", epic:"OR/07/053/332387", name:"SOMANATH KHATOI", rel:"BHAGABAN KHATOI", relation:"Father"},
+        {sl:"416", epic:"JYR1969476", name:"SAKUNTALA KHATOI", rel:"SOMANATH KHATOI", relation:"Husband"},
+        {sl:"417", epic:"OR/07/053/332390", name:"PANCHEI BHOL", rel:"BABAJI BHOL", relation:"Husband"},
+        {sl:"418", epic:"OR/07/053/332392", name:"SANTILATA BHOL", rel:"SURENDRA BHOL", relation:"Husband"},
+        {sl:"419", epic:"OR/07/053/332396", name:"AMARESWAR BHOL", rel:"RADHASHYAM BHOL", relation:"Father"},
+        {sl:"420", epic:"OR/07/053/332398", name:"SHANKARAPRASAD BHOL", rel:"RADHASHYAM BHOL", relation:"Father"},
+        {sl:"421", epic:"OR/07/053/332397", name:"SUMITRA BHOL", rel:"AMARESWAR BHOL", relation:"Husband"},
+        {sl:"422", epic:"JYR1955376", name:"SANJUKTA BHOL", rel:"SHANKAR PRASAD BHOL", relation:"Husband"},
+        {sl:"423", epic:"OR/07/053/332400", name:"GOLAP BHOL", rel:"JADUMANI BHOL", relation:"Husband"},
+        {sl:"424", epic:"SUJ0386573", name:"ISWAR CHANDRA BHOLA", rel:"JADU BHOLA", relation:"Father"},
+        {sl:"425", epic:"OR/07/053/332406", name:"PRAMOD BHOL", rel:"PHAKIR BHOL", relation:"Father"},
+        {sl:"426", epic:"OR/07/053/332410", name:"PRAMESH BHOL", rel:"PHAKIR BHOL", relation:"Father"},
+        {sl:"427", epic:"OR/07/053/332408", name:"RAMESH BHOL", rel:"PHAKIR BHOL", relation:"Father"},
+        {sl:"428", epic:"OR/07/053/332409", name:"MINATI BHOL", rel:"RAMESH BHOL", relation:"Husband"},
+        {sl:"429", epic:"SUJ1232446", name:"LILI BHOL", rel:"PRAMESH BHOL", relation:"Husband"},
+        {sl:"430", epic:"JYR2246767", name:"PRADIPTA BHOL", rel:"PRAMOD BHOL", relation:"Father"},
+        {sl:"431", epic:"OR/07/053/332413", name:"JATADHARI MALLA", rel:"CHHAIL MALLA", relation:"Father"},
+        {sl:"432", epic:"JYR1954825", name:"REBATI MALLA", rel:"JATADHARI MALLA", relation:"Husband"},
+        {sl:"433", epic:"OR/07/053/332415", name:"BATAKRUSHNA MALLA", rel:"CHHAIL MALLA", relation:"Father"},
+        {sl:"434", epic:"JYR1954791", name:"JAYANTI MALLA", rel:"BATAKRUSHNA MALLA", relation:"Husband"},
+        {sl:"435", epic:"OR/07/053/332416", name:"RANJAN KANTA MALLA", rel:"CHHAIL MALLA", relation:"Father"},
+        {sl:"436", epic:"JYR1954783", name:"SUKANTI MALLAH", rel:"RANJAN KANTA MALLAH", relation:"Husband"},
+        {sl:"437", epic:"SUJ0128058", name:"BISWAJIT MALLA", rel:"JATADHARI MALLA", relation:"Father"},
+        {sl:"438", epic:"JYR1955632", name:"RANAJIT MALLA", rel:"JATADHARI MALLA", relation:"Father"},
+        {sl:"439", epic:"OR/07/053/332417", name:"PRIYANATH BHOL", rel:"NATABAR BHOL", relation:"Father"},
+        {sl:"440", epic:"OR/07/053/332418", name:"BIDULATA BHOL", rel:"PRIYANATH BHOL", relation:"Husband"},
+        {sl:"441", epic:"JYR1955616", name:"UMAKANTA BHOL", rel:"PRIYANATH BHOL", relation:"Father"},
+        {sl:"442", epic:"JYR1969617", name:"SITAKANTA BHOL", rel:"PRIYANATH BHOL", relation:"Father"},
+        {sl:"443", epic:"OR/07/053/332422", name:"SUSHAMA BHOL", rel:"BENUDHAR BHOL", relation:"Husband"},
+        {sl:"444", epic:"JYR2239408", name:"KAILAS CHANDRA BHOL", rel:"BENUDHAR BHOL", relation:"Father"},
+        {sl:"445", epic:"JYR2246999", name:"ANUSAYA BHOL", rel:"KAILAS CHANDRA BHOL", relation:"Husband"},
+        {sl:"446", epic:"SUJ1342849", name:"SANTOSH KUMAR BHOLA", rel:"BENUDHAR BHOLA", relation:"Father"},
+        {sl:"447", epic:"SUJ0292326", name:"BHABAGRAHI BHOL", rel:"BENUDHAR BHOL", relation:"Father"},
+        {sl:"448", epic:"SUJ1276625", name:"DEBAKI BHOL", rel:"PRAKASH CHANDRA BHOL", relation:"Husband"},
+        {sl:"449", epic:"SUJ1272046", name:"PRAKASH BHOLA", rel:"BRUNDABAN BHOL", relation:"Father"},
+        {sl:"450", epic:"JYR1955475", name:"BIDESI BHOL", rel:"PRAKASH CHANDRA BHOL", relation:"Father"},
+        {sl:"451", epic:"OR/07/053/332427", name:"SURYAMANI BHOL", rel:"GOPINATH BHOL", relation:"Husband"},
+        {sl:"452", epic:"JYR1954577", name:"MANORANJAN BHOL", rel:"GOPINATH BHOL", relation:"Father"},
+        {sl:"453", epic:"JYR1955640", name:"SAROJ KUMAR BHOLA", rel:"GOPINATH BHOL", relation:"Father"},
+        {sl:"454", epic:"JYR1954619", name:"SUKANTA KUMAR BHOL", rel:"GOPINATH BHOL", relation:"Father"},
+        {sl:"455", epic:"JYR1954866", name:"SURANGA MALLA", rel:"BANSIDHAR MALLA", relation:"Husband"},
+        {sl:"456", epic:"OR/07/053/332435", name:"JHULAMANI MALLA", rel:"NARENDRA NATH MALLA", relation:"Husband"},
+        {sl:"457", epic:"OR/07/053/332433", name:"SASHIMANI MALLA", rel:"DHRUBACHARAN MALLA", relation:"Husband"},
+        {sl:"458", epic:"OR/07/053/332432", name:"DHRUBACHARAN MALLA", rel:"BHAGABAN MALLA", relation:"Father"},
+        {sl:"459", epic:"JYR1969559", name:"RAJIB MALLA", rel:"DHRUBACHARAN MALLA", relation:"Father"},
+        {sl:"460", epic:"OR/07/053/332434", name:"NARENDRANATH MALLA", rel:"BHAGABAN MALLA", relation:"Father"},
+        {sl:"461", epic:"JYR1605211", name:"ROHIT MALLA", rel:"BANSIDHAR MALLA", relation:"Father"},
+        {sl:"462", epic:"OR/07/053/332450", name:"BENUDHAR MALLA", rel:"DINABANDHU MALLA", relation:"Father"},
+        {sl:"463", epic:"OR/07/053/332452", name:"BASANTI MALLA", rel:"BENUDHAR MALLA", relation:"Husband"},
+        {sl:"464", epic:"OR/07/053/332454", name:"KAMINI MALLA", rel:"BHRAMARABAR MALLA", relation:"Husband"},
+        {sl:"465", epic:"JYR2250728", name:"PRADIPTA KUMAR MALLA", rel:"BHRAMARABAR MALLA", relation:"Father"},
+        {sl:"466", epic:"JYR1955459", name:"PRABHAT KUMAR MALLA", rel:"BHRAMARABAR MALLA", relation:"Father"},
+        {sl:"467", epic:"SUJ0767400", name:"PRANATI MALLA", rel:"BHRAMARABAR MALLA", relation:"Husband"},
+        {sl:"468", epic:"JYR1955590", name:"PRADYUMMA MALLA", rel:"BHRAMARABAR MALLA", relation:"Father"},
+        {sl:"469", epic:"OR/07/053/332462", name:"ARAT MALLA", rel:"DUHKHISHYAM MALLA", relation:"Father"},
+        {sl:"470", epic:"JYR1969567", name:"KHULANA MALLA", rel:"ARAT MALLA", relation:"Husband"},
+        {sl:"471", epic:"JYR1955608", name:"BASANTA KUMAR MALLA", rel:"DUHKHISHYAM MALLA", relation:"Father"},
+        {sl:"472", epic:"SUJ1447994", name:"PARESH KUMAR PRADHAN", rel:"SATYABADI PRADHAN", relation:"Father"},
+        {sl:"473", epic:"OR/07/053/332465", name:"SAKHILATA PRADHAN", rel:"PARESH KUMAR PRADHAN", relation:"Husband"},
+        {sl:"474", epic:"OR/07/053/332467", name:"RAMESH CHANDRA PRADHAN", rel:"BHIM PRADHAN", relation:"Father"},
+        {sl:"475", epic:"JYR1955103", name:"SAUDAMINI SWAIN", rel:"RAMESH CHANDRA PRADHAN", relation:"Husband"},
+        {sl:"476", epic:"SUJ1648880", name:"BHAGYANIDHI PRADHAN", rel:"KSHETRAMOHAN PRADHAN", relation:"Father"},
+        {sl:"477", epic:"JYR1955004", name:"PRAMILA PRADHAN", rel:"BHAGYANIDHI PRADHAN", relation:"Husband"},
+        {sl:"478", epic:"JYR1955053", name:"ARUNIMA PRADHAN", rel:"DAYANIDHI PRADHAN", relation:"Husband"},
+        {sl:"479", epic:"OR/07/053/332473", name:"DAYANIDHI PRADHAN", rel:"DHANESWAR PRADHAN", relation:"Father"},
+        {sl:"480", epic:"JYR1955442", name:"GAUTAM PRADHAN", rel:"GUNANIDHI PRADHAN", relation:"Father"},
+        {sl:"481", epic:"SUJ1558121", name:"SUKANTI PRADHAN", rel:"RADHASHYAM PRADHAN", relation:"Father"},
+        {sl:"482", epic:"OR/07/053/332476", name:"ISWAR CHANDRA PRADHAN", rel:"RADHASHYAM PRADHAN", relation:"Father"},
+        {sl:"483", epic:"OR/07/053/332525", name:"PURNNACHANDRA PRADHAN", rel:"RADHASHYAM PRADHAN", relation:"Father"},
+        {sl:"484", epic:"JYR1954841", name:"MANDAKINI BHOL", rel:"ISWAR CHANDRA PRADHAN", relation:"Husband"},
+        {sl:"485", epic:"JYR1955400", name:"GOBARDHAN PRADHAN", rel:"RADHASHYAM PRADHAN", relation:"Father"},
+        {sl:"486", epic:"OR/07/053/332480", name:"SAILABALA PRADHAN", rel:"ARTTATRAN PRADHAN", relation:"Husband"},
+        {sl:"487", epic:"OR/07/053/332487", name:"PRASANTAKUMAR SAHU", rel:"PURNNACHANDRA SAHU", relation:"Father"},
+        {sl:"488", epic:"JYR1955566", name:"SUSANTA KUMAR SAHOO", rel:"PURNNACHANDRA SAHOO", relation:"Father"},
+        {sl:"489", epic:"OR/07/053/332490", name:"BRAJAKISOR SAHU", rel:"KRUSHNACHANDRA SAHU", relation:"Father"},
+        {sl:"490", epic:"OR/07/053/332552", name:"RASHMITA SAHU", rel:"BRAJAKISOR SAHU", relation:"Husband"},
+        {sl:"491", epic:"JYR1955319", name:"BAISHNAB SAHU", rel:"GHANASHYAM SAHU", relation:"Father"},
+        {sl:"492", epic:"JYR1955517", name:"SATYABHAMA KHATOI", rel:"DHULAGOBINDA KHATOI", relation:"Husband"},
+        {sl:"493", epic:"JYR2239192", name:"RABINDRA KHATOI", rel:"NARU KHATOI", relation:"Father"},
+        {sl:"494", epic:"JYR1955525", name:"PABITRA KUMAR KHATOI", rel:"NARU KHATOI", relation:"Father"},
+        {sl:"495", epic:"JYR1955111", name:"INDRAMANI KHATOI", rel:"KELU KHATOI", relation:"Father"},
+        {sl:"496", epic:"SUJ1125228", name:"RAMBHARANI KHATOI", rel:"INDRAMANI KHATOI", relation:"Husband"},
+        {sl:"497", epic:"JYR1969484", name:"PRASANTA KUMAR PRADHAN", rel:"ANTARYAMI PRADHAN", relation:"Father"},
+        {sl:"498", epic:"SUJ1511351", name:"KARTTIK PRADHAN", rel:"LOKANATH PRADHAN", relation:"Father"},
+        {sl:"499", epic:"OR/07/053/332510", name:"AMIN PRADHAN", rel:"MADHU PRADHAN", relation:"Father"},
+        {sl:"500", epic:"OR/07/053/332511", name:"HULAS PRADHAN", rel:"AMIN PRADHAN", relation:"Husband"},
+        {sl:"501", epic:"OR/07/053/332508", name:"RABINDRANATH PRADHAN", rel:"MADHU PRADHAN", relation:"Father"},
+        {sl:"502", epic:"OR/07/053/332509", name:"SABITRI PRADHAN", rel:"RABINDRANATH PRADHAN", relation:"Husband"},
+        {sl:"503", epic:"SUJ0386607", name:"SACHINDRANATH PRADHAN", rel:"MADHU PRADHAN", relation:"Father"},
+        {sl:"504", epic:"JYR2239523", name:"RASHMITA PRADHAN", rel:"SACHINDRANATH PRADHAN", relation:"Husband"},
+        {sl:"505", epic:"OR/07/053/332515", name:"EKAN MATI", rel:"PANCHU MATI", relation:"Father"},
+        {sl:"506", epic:"OR/07/053/332514", name:"GUMUNI MATI", rel:"PANCHU MATI", relation:"Husband"},
+        {sl:"507", epic:"OR/07/053/332516", name:"KAMALA MATI", rel:"EKAN MATI", relation:"Husband"},
+        {sl:"508", epic:"JYR1955541", name:"BIJAY KUMAR MATI", rel:"EKAN MATI", relation:"Father"},
+        {sl:"509", epic:"JYR2239200", name:"SANJAY KUMAR MATI", rel:"EKAN MATI", relation:"Father"},
+        {sl:"510", epic:"OR/07/053/332518", name:"SANJUKTA MATI", rel:"GAGAN MATI", relation:"Husband"},
+        {sl:"511", epic:"SUJ1126358", name:"GAGAN MATI", rel:"PANCHU MATI", relation:"Father"},
+        {sl:"512", epic:"OR/07/053/332519", name:"BANSIDHAR HATI", rel:"ABHIN HATI", relation:"Father"},
+        {sl:"513", epic:"OR/07/053/332520", name:"KESI HATI", rel:"BANSIDHAR HATI", relation:"Husband"},
+        {sl:"514", epic:"OR/07/053/332521", name:"SHARAT CHANDRA HATI", rel:"BANSIDHAR HATI", relation:"Father"},
+        {sl:"515", epic:"OR/07/053/332522", name:"NIRUPAMA HATI", rel:"SHARAT HATI", relation:"Husband"},
+        {sl:"516", epic:"OR/07/053/332524", name:"URMILA HATI", rel:"KAILAS HATI", relation:"Husband"},
+        {sl:"517", epic:"SUJ0230607", name:"ARUN CHANDRA HATI", rel:"KAILASH HATI", relation:"Father"},
+        {sl:"518", epic:"SUJ0336917", name:"ARCHANA JENA", rel:"AKSHAYA KUMAR JENA", relation:"Husband"},
+        {sl:"519", epic:"SUJ1157544", name:"SULOCHANA SWAIN", rel:"LIPU SWAIN", relation:"Husband"},
+        {sl:"520", epic:"SUJ1158096", name:"SUBHALAXMI BEHERA", rel:"SURYAKANTA BEHERA", relation:"Husband"},
+        {sl:"521", epic:"SUJ0428367", name:"KANHucharAN BISWAL", rel:"HARIHAR BISWAL", relation:"Father"},
+        {sl:"522", epic:"SUJ1159144", name:"SAGARIKA BEHERA", rel:"DEBASIS BEHERA", relation:"Husband"},
+        {sl:"523", epic:"SUJ1158062", name:"MILU BARIK", rel:"PRABIR BARIK", relation:"Husband"},
+        {sl:"524", epic:"SUJ1157536", name:"NIKUNJA MADHAB ROUT", rel:"NILAMANI ROUT", relation:"Father"},
+        {sl:"525", epic:"SUJ1157593", name:"SIKAN BARIKA", rel:"NARENDRA BARIK", relation:"Father"},
+        {sl:"526", epic:"SUJ0337303", name:"CHHABINDRA BARIK", rel:"RAJAKISHORE BARIK", relation:"Father"},
+        {sl:"527", epic:"SUJ0336784", name:"AISWARYA KUMAR BARIKI", rel:"NIRANJAN BARIKI", relation:"Father"},
+        {sl:"528", epic:"SUJ0154898", name:"FARIDA BIBI", rel:"GOLA KHAN", relation:"Husband"},
+        {sl:"529", epic:"SUJ0154906", name:"NASIMA BIBI", rel:"MANUAR KHAN", relation:"Husband"},
+        {sl:"530", epic:"SUJ0155093", name:"SAKUNTALA BEHERA", rel:"RAMESH BEHERA", relation:"Husband"},
+        {sl:"531", epic:"JYR2239499", name:"RANAJIT BEHERA", rel:"RAMACHANDRA BEHERA", relation:"Father"},
+        {sl:"532", epic:"SUJ0166819", name:"BHARAT BEHERA", rel:"PRAPHUL BEHERA", relation:"Father"},
+        {sl:"533", epic:"SUJ0799452", name:"BAIRAGI BEHERA", rel:"PAHALI BEHERA", relation:"Father"},
+        {sl:"534", epic:"SUJ0428557", name:"BIJAYALAKSMI BEHERA", rel:"RAGHUNATH BEHERA", relation:"Husband"},
+        {sl:"535", epic:"SUJ1138981", name:"RINA KUMARI DAS", rel:"SARAT KUMAR BEHERA", relation:"Husband"},
+        {sl:"536", epic:"SUJ1749944", name:"PRAMOD BEHERA", rel:"GAGAN BEHERA", relation:"Father"},
+        {sl:"537", epic:"SUJ0154922", name:"ANNAPURNNA BEHERA", rel:"KAILASH BEHERA", relation:"Husband"},
+        {sl:"538", epic:"SUJ1223379", name:"MINA BEHERA", rel:"NANDA KISHOR BEHERA", relation:"Husband"},
+        {sl:"539", epic:"SUJ0934117", name:"DILLIP BEHERA", rel:"BINOD BEHERA", relation:"Father"},
+        {sl:"540", epic:"SUJ1237858", name:"SUBHADARSHNI BEHERA", rel:"DILLIP BEHERA", relation:"Husband"},
+        {sl:"541", epic:"SUJ1139005", name:"DEEPIKA GURU", rel:"BAIRAGI BEHERA", relation:"Husband"},
+        {sl:"542", epic:"SUJ1387885", name:"BULU BEHERA", rel:"ABHIRAM BEHERA", relation:"Father"},
+        {sl:"543", epic:"SUJ1717461", name:"RAJAKISOR BEHERA", rel:"DHADI BEHERA", relation:"Father"},
+        {sl:"544", epic:"SUJ1700012", name:"BUDHANATH BEHERA", rel:"DHADI BEHERA", relation:"Father"},
+        {sl:"545", epic:"SUJ1014604", name:"DALIPRIYA BEHERA", rel:"BUDHANATH BEHERA", relation:"Husband"},
+        {sl:"546", epic:"SUJ0230524", name:"ARAT KUMAR BEHERA", rel:"AMARESWAR BEHERA", relation:"Father"},
+        {sl:"547", epic:"SUJ1139104", name:"BIJAYALAXMI BEHERA", rel:"ARAT KUMAR BEHERA", relation:"Husband"},
+        {sl:"548", epic:"SUJ1379932", name:"BISWAJITA BEHERA", rel:"TUKUNA BEHERA", relation:"Father"},
+        {sl:"549", epic:"SUJ1348010", name:"KRUSHNA CHANDRA BEHERA", rel:"RAJKISHOR BEHERA", relation:"Father"},
+        {sl:"550", epic:"SUJ0154948", name:"HASINA BIBI", rel:"SAKAT SA", relation:"Husband"},
+        {sl:"551", epic:"SUJ0428342", name:"NARESH BEHERA", rel:"NARAYAN BEHERA", relation:"Father"},
+        {sl:"552", epic:"SUJ0546861", name:"DEBASHISH BEHERA", rel:"NARAYAN BEHERA", relation:"Father"},
+        {sl:"553", epic:"SUJ0546838", name:"SURYAKANTA BEHERA", rel:"SALU BEHERA", relation:"Father"},
+        {sl:"554", epic:"SUJ0918102", name:"BANITA BEHERA", rel:"NARESH BEHERA", relation:"Husband"},
+        {sl:"555", epic:"SUJ1511807", name:"RAKESH BEHERA", rel:"BHIMA BEHERA", relation:"Father"},
+        {sl:"556", epic:"SUJ0428615", name:"SASMITA BEHERA", rel:"DURYODHAN BEHERA", relation:"Husband"},
+        {sl:"557", epic:"SUJ1014612", name:"ANIL KUMAR BEHERA", rel:"DUHSASAN BEHERA", relation:"Father"},
+        {sl:"558", epic:"SUJ1511799", name:"SUNIL KUMAR BEHERA", rel:"DUHSASAN BEHERA", relation:"Father"},
+        {sl:"559", epic:"SUJ1722040", name:"ISWAR BEHERA", rel:"CHAITANYA BEHERA", relation:"Father"},
+        {sl:"560", epic:"SUJ1738012", name:"BHASKAR BEHERA", rel:"CHAITANYA BEHERA", relation:"Father"},
+        {sl:"561", epic:"SUJ1741248", name:"BHRAMARABAR BEHERA", rel:"CHAITANYA BEHERA", relation:"Father"},
+        {sl:"562", epic:"SUJ1738020", name:"SULOCHANA BEHERA", rel:"BHASKAR BEHERA", relation:"Husband"},
+        {sl:"563", epic:"SUJ0428656", name:"SARBESWAR BEHERA", rel:"ISWAR BEHERA", relation:"Father"},
+        {sl:"564", epic:"SUJ0428672", name:"DIBAKAR BEHERA", rel:"BHASKAR BEHERA", relation:"Father"},
+        {sl:"565", epic:"SUJ0918151", name:"SARASWATI BEHERA", rel:"SARBESWAR BEHERA", relation:"Husband"},
+        {sl:"566", epic:"SUJ1014620", name:"LIJARANI BEHERA", rel:"DIBAKAR BEHERA", relation:"Husband"},
+        {sl:"567", epic:"SUJ0546895", name:"CHINMAYEE LENKA", rel:"AJAYA KUMAR BARIKI", relation:"Husband"},
+        {sl:"568", epic:"SUJ1513043", name:"A R ABHINANDAN MOHANTY", rel:"RAJASHREE RUNJHUN MOHANTY", relation:"Mother"},
+        {sl:"569", epic:"SUJ0127753", name:"JHILI BARIKI", rel:"KRUSHNA CHANDRA BARIKI", relation:"Husband"},
+        {sl:"570", epic:"SUJ1138163", name:"SAINA BEGAM", rel:"AMIR KHAN", relation:"Husband"},
+        {sl:"571", epic:"SUJ1023555", name:"SARASWATI ROUTRA", rel:"SHUSANTA KUMAR ROUTARA", relation:"Husband"},
+        {sl:"572", epic:"SUJ1715135", name:"PABITRA NAYAK", rel:"DAMODAR NAYAK", relation:"Father"},
+        {sl:"573", epic:"SUJ1732155", name:"PRASANTA NAYAK", rel:"DAMODAR NAYAK", relation:"Father"},
+        {sl:"574", epic:"SUJ0547059", name:"JYOTI RANJAN NAYAK", rel:"PABITRA NAYAK", relation:"Father"},
+        {sl:"575", epic:"SUJ0918060", name:"RASHMIRANJAN NAYAK", rel:"PABITRA NAYAK", relation:"Father"},
+        {sl:"576", epic:"SUJ1075928", name:"GYANARANJAN NAYAK", rel:"PRASANTA NAYAK", relation:"Father"},
+        {sl:"577", epic:"SUJ1407733", name:"PRABIR BARIKI", rel:"PRAMESH KUMAR BARIKI", relation:"Father"},
+        {sl:"578", epic:"SUJ0934091", name:"MANASI BARIK", rel:"LAXMIDHAR BARIK", relation:"Husband"},
+        {sl:"579", epic:"SUJ0934331", name:"BHAGIRATHI BISWAL", rel:"SUKADEV BISWAL", relation:"Father"},
+        {sl:"580", epic:"SUJ1307313", name:"TASIMA BEGUM", rel:"SHEKH SAKABAT", relation:"Father"},
+        {sl:"581", epic:"SUJ1722925", name:"RAJAKISOR BISWAL", rel:"GAGAN BISWAL", relation:"Father"},
+        {sl:"582", epic:"JYR2239812", name:"ANUPAMA MALLA", rel:"SUKANTA KUMAR MALLA", relation:"Husband"},
+        {sl:"583", epic:"SUJ0546986", name:"SATYAJIT BISWAL", rel:"BRAJAKISHOR BISWAL", relation:"Father"},
+        {sl:"584", epic:"SUJ0918573", name:"BISWAJIT BISWAL", rel:"BRAJAKISHOR BISWAL", relation:"Father"},
+        {sl:"585", epic:"SUJ1139112", name:"MANAS RANJAN BISWAL", rel:"RAJKISHOR BISWAL", relation:"Father"},
+        {sl:"586", epic:"SUJ1271907", name:"PRABHATI JENA", rel:"SATYAJIT BISWAL", relation:"Husband"},
+        {sl:"587", epic:"JYR1953843", name:"KAILAS MALIK", rel:"AMARESWAR MALIK", relation:"Father"},
+        {sl:"588", epic:"SUJ1014638", name:"PUPUNI MALIK", rel:"KAILASH MALIK", relation:"Father"},
+        {sl:"589", epic:"SUJ1219617", name:"DIPTIRANJAN MALICK", rel:"KAILASH MALIK", relation:"Father"},
+        {sl:"590", epic:"SUJ0546879", name:"GITANJALI MALIK", rel:"KALANDI MALIK", relation:"Husband"},
+        {sl:"591", epic:"JYR2239440", name:"GITANJALI MALIK", rel:"KEDAR MALIK", relation:"Husband"},
+        {sl:"592", epic:"SUJ0546846", name:"DIPTI RANJAN MALIK", rel:"DHADI MALIK", relation:"Father"},
+        {sl:"593", epic:"SUJ0546812", name:"SRIDEVI MALIK", rel:"ASHOK KUMAR MALIK", relation:"Husband"},
+        {sl:"594", epic:"SUJ0546820", name:"ARUN MALIK", rel:"ALEKH MALIK", relation:"Father"},
+        {sl:"595", epic:"SUJ1377852", name:"KADAMBINI MALIK", rel:"ARUN MALIK", relation:"Husband"},
+        {sl:"596", epic:"SUJ1023530", name:"JAGANNATH MALIK", rel:"GOLEKHA MALIK", relation:"Father"},
+        {sl:"597", epic:"SUJ0546887", name:"BALARAM MALIK", rel:"GOLAKH MALIK", relation:"Father"},
+        {sl:"598", epic:"SUJ1251008", name:"SASMITA MALIK", rel:"BALARAM MALLICK", relation:"Husband"},
+        {sl:"599", epic:"SUJ0428623", name:"SOUBHAGYA KUMAR BARIKI", rel:"JUDHISTHIR BARIKI", relation:"Father"},
+        {sl:"600", epic:"SUJ1023423", name:"SMRUTIREKHA ROUTRA", rel:"ANANTA KISHORE ROUTRA", relation:"Father"},
+        {sl:"601", epic:"SUJ0336966", name:"DIPAK KUMAR SWAIN", rel:"JATADHARI SWAIN", relation:"Father"},
+        {sl:"602", epic:"SUJ0428540", name:"LIPU SWAIN", rel:"JATADHARI SWAIN", relation:"Father"},
+        {sl:"603", epic:"SUJ1267491", name:"BISWAJIT ROUT", rel:"KRUSHNA CHANDRA ROUT", relation:"Father"},
+        {sl:"604", epic:"SUJ1748086", name:"HARIHAR RAUTARA", rel:"GUNANIDHI RAUTARA", relation:"Father"},
+        {sl:"605", epic:"JYR2239176", name:"RABINDRA ROUT", rel:"DINABANDHU ROUT", relation:"Father"},
+        {sl:"606", epic:"SUJ0547018", name:"SASMITA RAUTARA", rel:"SUSANTA RAUTARA", relation:"Husband"},
+        {sl:"607", epic:"SUJ0547034", name:"PRASANTA RAUTARA", rel:"HARIHAR RAUTARA", relation:"Father"},
+        {sl:"608", epic:"SUJ1513985", name:"OMM PRAKASH ROUT", rel:"RABINDRA ROUT", relation:"Father"},
+        {sl:"609", epic:"JYR2247005", name:"SUCHITRA RAUT", rel:"BANSIDHAR RAUT", relation:"Husband"},
+        {sl:"610", epic:"SUJ1222926", name:"BISWAJIT ROUT", rel:"BANSHIDHAR ROUT", relation:"Father"},
+        {sl:"611", epic:"JYR2239580", name:"LAKSHMIPRIYA RAUTARA", rel:"RABINDRA KUMAR RAUTARA", relation:"Husband"},
+        {sl:"612", epic:"SUJ1748029", name:"KARUNAKAR ROUT", rel:"GAGAN ROUT", relation:"Father"},
+        {sl:"613", epic:"SUJ0546911", name:"DIBYARANJAN RAUT", rel:"KARUNAKAR RAUT", relation:"Father"},
+        {sl:"614", epic:"SUJ0546903", name:"SATYA RANJAN RAUT", rel:"KARUNAKAR RAUT", relation:"Father"},
+        {sl:"615", epic:"SUJ0428466", name:"KRISHNARANI RAUTARA", rel:"PRAKASH RAUTARA", relation:"Husband"},
+        {sl:"616", epic:"SUJ1139146", name:"PUSPARANI ROUTRA", rel:"RAMESH ROUTRA", relation:"Husband"},
+        {sl:"617", epic:"SUJ1138742", name:"RAJESH ROUTRA", rel:"SANTOSH ROUTRA", relation:"Father"},
+        {sl:"618", epic:"SUJ0428243", name:"NARMADA RAUTARA", rel:"ABHAYA RAUTARA", relation:"Husband"},
+        {sl:"619", epic:"SUJ0428631", name:"MADHUSMITA BARIK", rel:"DURGAPRASAD BARIK", relation:"Husband"},
+        {sl:"620", epic:"SUJ0546994", name:"KALPANA BARIK", rel:"DEBENDRA BARIK", relation:"Husband"},
+        {sl:"621", epic:"SUJ1712710", name:"NARENDRA BARIK", rel:"NILAMANI BARIK", relation:"Father"},
+        {sl:"622", epic:"SUJ1712728", name:"SUKANTI BARIK", rel:"NIRANJAN BARIK", relation:"Husband"},
+        {sl:"623", epic:"SUJ0934083", name:"PINAKI BHUSAN ROUT", rel:"DHULESWAR ROUT", relation:"Father"},
+        {sl:"624", epic:"SUJ0547042", name:"ROJALIN BARIK", rel:"BIBHUTI BHUSHAN BARIK", relation:"Husband"},
+        {sl:"625", epic:"SUJ0703736", name:"SWADHIN BARIK", rel:"NIRANJAN BARIK", relation:"Father"},
+        {sl:"626", epic:"SUJ0918045", name:"CHANDAN BARIK", rel:"NARENDRA BARIK", relation:"Father"},
+        {sl:"627", epic:"SUJ1385491", name:"PUSPALATA BARIK", rel:"SWADHIN BARIK", relation:"Husband"},
+        {sl:"628", epic:"SUJ1138338", name:"SUSHREE NIBEDITA BARIK", rel:"NIIRANJANA BEHERA", relation:"Father"},
+        {sl:"629", epic:"SUJ0336925", name:"SARITA BARIK", rel:"RATNAKAR BARIK", relation:"Husband"},
+        {sl:"630", epic:"SUJ0918086", name:"KABITA BARIK", rel:"NARAHARI BARIK", relation:"Husband"},
+        {sl:"631", epic:"JYR2246742", name:"RABINDRA KUMAR BARIK", rel:"RAJAKISOR BARIK", relation:"Father"},
+        {sl:"632", epic:"SUJ0918029", name:"PANKAJINI BARIK", rel:"RABINDRA KUMAR BARIK", relation:"Husband"},
+        {sl:"633", epic:"SUJ1139153", name:"LIJA BARIK", rel:"CHHABINDRA BARIK", relation:"Husband"},
+        {sl:"634", epic:"SUJ0230557", name:"GURUDEB BARIK", rel:"PITABAS BARIK", relation:"Father"},
+        {sl:"635", epic:"SUJ1023415", name:"KALPANA BARIKI", rel:"GURUDEV BARIKI", relation:"Husband"},
+        {sl:"636", epic:"SUJ1462811", name:"PRABHU PRASAD BARIKI", rel:"BASUDEBA BARIKI", relation:"Father"},
+        {sl:"637", epic:"SUJ1745090", name:"DILIP BARIK", rel:"INDRAMANI BARIK", relation:"Father"},
+        {sl:"638", epic:"SUJ0919019", name:"PARTHA SARATHI BARIKI", rel:"DILLIP KUMAR BARIKI", relation:"Father"},
+        {sl:"639", epic:"SUJ1222959", name:"KSHAMA SANTOSINI BARIKI", rel:"DILLIP BARIKI", relation:"Father"},
+        {sl:"640", epic:"SUJ0918987", name:"PRATYUSHA BARIKI", rel:"PADMACHARAN BARIKI", relation:"Father"},
+        {sl:"641", epic:"SUJ1023449", name:"PRALAYA KUMAR BARIKI", rel:"PADMA CHARAN BARIKI", relation:"Father"},
+        {sl:"642", epic:"SUJ1222991", name:"AKASH KUMAR BARIKI", rel:"BIJAYA BARIKI", relation:"Father"},
+        {sl:"643", epic:"SUJ1390442", name:"BIKASH KUMAR BARIKI", rel:"BIJAYA BARIKI", relation:"Father"},
+        {sl:"644", epic:"SUJ0127837", name:"SANGITA BARIK", rel:"BICHITRA BARIK", relation:"Husband"},
+        {sl:"645", epic:"SUJ1351725", name:"MALAY BARIKI", rel:"BICHITRA BARIKI", relation:"Father"},
+        {sl:"646", epic:"SUJ0428680", name:"RINARANI BARIKI", rel:"AMULYA KUMAR BARIKI", relation:"Husband"},
+        {sl:"647", epic:"SUJ0779173", name:"ANNAPURNA NAYAK", rel:"SAMPAD BARIKI", relation:"Husband"},
+        {sl:"648", epic:"SUJ1139161", name:"SWARGASIMA MOHANTY", rel:"AISWARYA BARIKI", relation:"Husband"},
+        {sl:"649", epic:"SUJ0127845", name:"RINARANI JENA", rel:"SADASIB JENA", relation:"Husband"},
+        {sl:"650", epic:"SUJ0546804", name:"MINATI JENA", rel:"DIBAKAR JENA", relation:"Husband"},
+        {sl:"651", epic:"SUJ0546978", name:"PRAVAKAR JENA", rel:"BIJAYA JENA", relation:"Father"},
+        {sl:"652", epic:"SUJ1023431", name:"LITINA JENA", rel:"TAPAN KUMAR JENA", relation:"Husband"},
+        {sl:"653", epic:"SUJ1355064", name:"ELILATA JENA", rel:"PRABHAKAR JENA", relation:"Husband"},
+        {sl:"654", epic:"SUJ1359470", name:"PRITI JENA", rel:"DIBAKAR JENA", relation:"Father"},
+        {sl:"655", epic:"SUJ1359702", name:"LAXMIPRIYA JENA", rel:"SADASHIBA JENA", relation:"Father"},
+        {sl:"656", epic:"SUJ1510882", name:"GANESH JENA", rel:"SADASHIB JENA", relation:"Father"},
+        {sl:"657", epic:"SUJ0127852", name:"AJAY KUMAR JENA", rel:"PANKAJACHARAN JENA", relation:"Father"},
+        {sl:"658", epic:"SUJ0154971", name:"PRASANTA KUMAR JENA", rel:"INDRAMANI JENA", relation:"Father"},
+        {sl:"659", epic:"SUJ0799536", name:"SANDHYARANI BISWAL", rel:"AMIYA JENA", relation:"Husband"},
+        {sl:"660", epic:"SUJ0919100", name:"BANDANA JENA", rel:"AJAYA KUMAR JENA", relation:"Husband"},
+        {sl:"661", epic:"SUJ1513068", name:"MAMUNI BEHERA", rel:"ABHIRAM BEHERA", relation:"Father"},
+        {sl:"662", epic:"SUJ1139021", name:"SACHIDANANDA JENA", rel:"CHITARANJAN JENA", relation:"Father"},
+        {sl:"663", epic:"JYR1433697", name:"JHINARANI RAUTRAY", rel:"ACHYUT NARAYAN RAUTRAY", relation:"Husband"},
+        {sl:"664", epic:"JYR1605229", name:"MINA ROUTARAY", rel:"AKSHAYA KUMAR ROUTARAY", relation:"Husband"},
+        {sl:"665", epic:"SUJ1238161", name:"JASMIN PRADHAN", rel:"ALOK PRADHAN", relation:"Father"},
+        {sl:"666", epic:"SUJ1305952", name:"AMISHA ROUTARAY", rel:"AKSHAYA KUMAR ROUTARAY", relation:"Father"},
+        {sl:"667", epic:"SUJ1457720", name:"AMITA ROUTRAY", rel:"ACHUTA NARAYAN ROUTRAY", relation:"Father"},
+        {sl:"668", epic:"SUJ1023456", name:"RASMIREKHA ROUTRAY", rel:"ANANT KISHOR ROUTRAY", relation:"Father"},
+        {sl:"669", epic:"SUJ1386499", name:"JYOTIREKHA ROUTRAY", rel:"ANANTA KISHOR ROUTRAY", relation:"Father"},
+        {sl:"670", epic:"SUJ0428375", name:"ADITYA NARAYAN BISWAL", rel:"PARSHURAM BISWAL", relation:"Father"},
+        {sl:"671", epic:"SUJ1023480", name:"PRABHAT KUMAR BISWAL", rel:"PARSURAM BISWAL", relation:"Father"},
+        {sl:"672", epic:"SUJ1219591", name:"SOUMYA RANJAN PRADHAN", rel:"BICHITRANANDA PRADHAN", relation:"Father"},
+        {sl:"673", epic:"SUJ1058247", name:"NRUSINGHA BISWAL", rel:"PRAKASH CHANDRA BISWAL", relation:"Father"},
+        {sl:"674", epic:"SUJ0546952", name:"SANTANU KUMAR BISWAL", rel:"CHITRASEN BISWAL", relation:"Father"},
+        {sl:"675", epic:"SUJ1549625", name:"DHIRENDRA BISWAL", rel:"BANALATA BISWAL", relation:"Mother"},
+        {sl:"676", epic:"SUJ0799403", name:"SUJATA BISWAL", rel:"MANASHA KUMAR BISWAL", relation:"Husband"},
+        {sl:"677", epic:"SUJ1023464", name:"SOUMYA RANJAN BISWAL", rel:"RANJIT BISWAL", relation:"Father"},
+        {sl:"678", epic:"SUJ1549807", name:"BISWARANJAN BISWAL", rel:"RANAJIT BISWAL", relation:"Father"},
+        {sl:"679", epic:"JYR2239887", name:"ARATI DALAI", rel:"NIRANJAN BISWAL", relation:"Husband"},
+        {sl:"680", epic:"SUJ1232891", name:"KALYANI BISWAL", rel:"SURENDRA SWAIN", relation:"Husband"},
+        {sl:"681", epic:"SUJ1219542", name:"LIJA SWAIN", rel:"GOURANGA SWAIN", relation:"Father"},
+        {sl:"682", epic:"SUJ0931691", name:"HEMANTA KUMAR PRADHAN", rel:"BICHITRANANDA PRADHAN", relation:"Father"},
+        {sl:"683", epic:"SUJ0428383", name:"JHILI BISWAL", rel:"KALANDI BISWAL", relation:"Husband"},
+        {sl:"684", epic:"SUJ0428490", name:"JHILINA PATRA", rel:"JITENDRA PATRA", relation:"Husband"},
+        {sl:"685", epic:"SUJ0546937", name:"UPAMA PATRA", rel:"UPENDRA PATRA", relation:"Husband"},
+        {sl:"686", epic:"SUJ1139047", name:"SOURAJEET BISWAL", rel:"DEBENDRA BISWAL", relation:"Father"},
+        {sl:"687", epic:"JYR2247013", name:"KAMINI BISWAL", rel:"SUKANTA BISWAL", relation:"Husband"},
+        {sl:"688", epic:"SUJ1060185", name:"JINA BISWAL", rel:"KARNA BISWAL", relation:"Husband"},
+        {sl:"689", epic:"SUJ0547067", name:"MANA BISWAL", rel:"SIBA BISWAL", relation:"Husband"},
+        {sl:"690", epic:"SUJ0428433", name:"UNATI BISWAL", rel:"BABAJI BISWAL", relation:"Husband"},
+        {sl:"691", epic:"SUJ0428268", name:"PRASANTA KUMAR BISWAL", rel:"KALANDI BISWAL", relation:"Father"},
+        {sl:"692", epic:"SUJ1274190", name:"RINKU BISWAL", rel:"SANTOSH BISWAL", relation:"Husband"},
+        {sl:"693", epic:"SUJ1307347", name:"SAGAR BISWAL", rel:"SIBA BISWAL", relation:"Father"},
+        {sl:"694", epic:"JYR2239788", name:"SURYAKANTI RAUTRAY", rel:"ALOK RAUTRAY", relation:"Husband"},
+        {sl:"695", epic:"SUJ0428532", name:"RUBI RAUTARAY", rel:"MANOJ KUMAR RAUTARAY", relation:"Husband"},
+        {sl:"696", epic:"SUJ0799502", name:"RUNIA ROUTRAY", rel:"JYOTIRARAJAN ROUTRAY", relation:"Husband"},
+        {sl:"697", epic:"JYR2239606", name:"MANJULATA RAUTARA", rel:"KEDAR RAUTARA", relation:"Husband"},
+        {sl:"698", epic:"SUJ1267723", name:"BISWAJIT ROUTRAY", rel:"KEDAR ROUTRAY", relation:"Father"},
+        {sl:"699", epic:"SUJ0785394", name:"TUKUNI BEHERA", rel:"PRAMOD BEHERA", relation:"Husband"},
+        {sl:"700", epic:"SUJ0127902", name:"PRABHAKAR RAUTARA", rel:"PITEI RAUTARA", relation:"Mother"},
+        {sl:"701", epic:"SUJ0127894", name:"BHARATI JENA", rel:"NANDA KISHOR JENA", relation:"Husband"},
+        {sl:"702", epic:"SUJ0127886", name:"SANTOSH BISWAL", rel:"KALANDI BISWAL", relation:"Father"},
+        {sl:"703", epic:"SUJ0919076", name:"ASHISH KUMAR BEHERA", rel:"BHIMASEN BEHERA", relation:"Father"},
+        {sl:"704", epic:"SUJ0166843", name:"BANITA BEHERA", rel:"PRATAP BEHERA", relation:"Husband"},
+        {sl:"705", epic:"SUJ1298579", name:"SAMPADA KHATOI", rel:"CHANDRAMANI KHATOI", relation:"Father"},
+        {sl:"706", epic:"SUJ1534460", name:"TATINI PARIDA", rel:"SANTANU KUMAR BISWAL", relation:"Husband"},
+        {sl:"707", epic:"SUJ1543602", name:"ABHIJIT ROUTRAY", rel:"SAMIR ROUTRAY", relation:"Father"},
+        {sl:"708", epic:"SUJ1251149", name:"MAHESWAR BEHERA", rel:"BHASKER BEHERA", relation:"Father"},
+        {sl:"709", epic:"SUJ1552702", name:"SAUBHAGYA RANJAN BARIK", rel:"NARAHARI BARIK", relation:"Father"},
+        {sl:"710", epic:"SUJ1281518", name:"PRATIMA MALLA", rel:"BHRAMARBAR MALLA", relation:"Father"},
+        {sl:"711", epic:"SUJ0154914", name:"PARVEEN NESA", rel:"SALIM SA", relation:"Husband"},
+        {sl:"712", epic:"SUJ0337071", name:"SASMITA BISWAL", rel:"KSHIROD CHANDRA BISWAL", relation:"Husband"},
+        {sl:"713", epic:"SUJ0799684", name:"NIHAR NALINI BEHERA", rel:"KALANDI BEHERA", relation:"Husband"},
+        {sl:"714", epic:"SUJ1384585", name:"SAIBA BEGUM", rel:"JABIR KHAN", relation:"Father"},
+        {sl:"715", epic:"SUJ1250331", name:"ASMA BEGUM", rel:"ANWAR KHAN", relation:"Father"},
+        {sl:"716", epic:"SUJ0934075", name:"ROJALIN PRADHAN", rel:"SAGAR KUMAR PRADHAN", relation:"Husband"},
+        {sl:"717", epic:"SUJ0767293", name:"SURENDRA SWAIN", rel:"LAXMIDHAR SWAIN", relation:"Father"},
+        {sl:"718", epic:"SUJ0386672", name:"KALPANA BARIK", rel:"SANJAYA KUMAR BARIK", relation:"Husband"},
+        {sl:"719", epic:"SUJ0919134", name:"SARASWATI SWAIN", rel:"BIBHUTI BHUSHAN SWAIN", relation:"Husband"},
+        {sl:"720", epic:"SUJ0918250", name:"S.K MUSTAK", rel:"SK SAKADAT", relation:"Father"},
+        {sl:"721", epic:"SUJ1159219", name:"PRIYANKA PRADHAN", rel:"SURYAKANTA PRADHAN", relation:"Husband"},
+        {sl:"722", epic:"SUJ1158005", name:"ROJALIN BHOLA", rel:"MANOJ KUMAR BHOLA", relation:"Husband"},
+        {sl:"723", epic:"SUJ1158054", name:"CHINMAYEE PRADHAN", rel:"LINGARAJ PRADHAN", relation:"Husband"},
+        {sl:"724", epic:"SUJ1159169", name:"BISAL BHOLA", rel:"SANKAR PRASAD BHOLA", relation:"Father"},
+        {sl:"725", epic:"SUJ1279421", name:"PUJA PRIYADARSHINI PADHIARI", rel:"SURENDRANATH PADHIARI", relation:"Father"},
+        {sl:"726", epic:"SUJ0428441", name:"JAJATI KESHARI MALLA", rel:"MAHENDRA MALL", relation:"Father"},
+        {sl:"727", epic:"SUJ0337170", name:"JHUNALATA SWAIN", rel:"PABITRA SWAIN", relation:"Husband"},
+        {sl:"728", epic:"SUJ0337253", name:"RABINDRA KUMAR BHOL", rel:"PARAMANANDA BHOL", relation:"Father"},
+        {sl:"729", epic:"SUJ0336933", name:"SABITA BHOL", rel:"KANHUCHARAN BHOL", relation:"Husband"},
+        {sl:"730", epic:"SUJ0336883", name:"MANORAMA BHOLA", rel:"ISWAR CHANDRA BHOLA", relation:"Husband"},
+        {sl:"731", epic:"SUJ0337246", name:"SUCHITRA PADHIARI", rel:"NABAGHAN PADHIARI", relation:"Husband"},
+        {sl:"732", epic:"SUJ0337220", name:"PRABHAT SAHOO", rel:"NABAGHAN SAHU", relation:"Father"},
+        {sl:"733", epic:"SUJ0337154", name:"RAJENDRA PADHIARI", rel:"MANGULI PADHIARI", relation:"Father"},
+        {sl:"734", epic:"SUJ0337287", name:"PATO KHAN", rel:"SAPHIR KHAN", relation:"Father"},
+        {sl:"735", epic:"SUJ0336818", name:"SUMANTA KUMAR PRADHAN", rel:"SUDHIR KUMAR PRADHAN", relation:"Father"},
+        {sl:"736", epic:"SUJ0337261", name:"HASANA BEGAM", rel:"SEK ABADUL JALIL", relation:"Father"},
+        {sl:"737", epic:"SUJ0337311", name:"SIMANTA KUMAR SWAIN", rel:"CHANDRASHEKHAR SWAIN", relation:"Father"},
+        {sl:"738", epic:"SUJ0336974", name:"SHIB PRADHAN", rel:"AMIN PRADHAN", relation:"Father"},
+        {sl:"739", epic:"SUJ0337055", name:"SANDHYA HATI", rel:"ARUN KUMAR HATI", relation:"Husband"},
+        {sl:"740", epic:"SUJ0336834", name:"PARADESHI BHOL", rel:"PRAKASH CHANDRA BHOL", relation:"Father"},
+        {sl:"741", epic:"SUJ0336800", name:"PRABHATI PRADHAN", rel:"SACHINDRA NATH PRADHAN", relation:"Father"},
+        {sl:"742", epic:"SUJ0336958", name:"JAKIR KHAN", rel:"ISAMAIL KHAN", relation:"Father"},
+        {sl:"743", epic:"SUJ0337139", name:"IMRAN KHAN", rel:"KINU KHAN", relation:"Father"},
+        {sl:"744", epic:"SUJ0336750", name:"TULU HATI", rel:"KAILASH CHANDRA HATI", relation:"Father"},
+        {sl:"745", epic:"SUJ0337022", name:"AMIR KHAN", rel:"PHAKU KHAN", relation:"Father"},
+        {sl:"746", epic:"SUJ0337121", name:"SAMEER KHAN", rel:"AMIR KHAN", relation:"Father"},
+        {sl:"747", epic:"SUJ0337147", name:"SUMITRA SAHU", rel:"PRABHAT SAHU", relation:"Husband"},
+        {sl:"748", epic:"SUJ0337048", name:"UTTAP KUMAR KHATOI", rel:"MADHABA NANDA KHATOI", relation:"Father"},
+        {sl:"749", epic:"SUJ0336826", name:"SAGAR KUMAR PRADHAN", rel:"SUDHIR KUMAR PRADHAN", relation:"Father"},
+        {sl:"750", epic:"SUJ0336941", name:"MENA BIBI", rel:"JAKIR KHAN", relation:"Husband"},
+        {sl:"751", epic:"SUJ0428326", name:"RAJA KHAN", rel:"KALA KHAN", relation:"Father"},
+        {sl:"752", epic:"SUJ0337105", name:"SAURARANJAN KHATOI", rel:"KAILASH CHANDRA KHATOI", relation:"Father"},
+        {sl:"753", epic:"SUJ0336982", name:"MUNATAJ KHAN", rel:"YUNIS KHAN", relation:"Father"},
+        {sl:"754", epic:"SUJ0336859", name:"RASMITA PRADHAN", rel:"BIJAYA KUMAR MATI", relation:"Husband"},
+        {sl:"755", epic:"SUJ0337295", name:"PYARI BIBI", rel:"PHIROJ KHAN", relation:"Husband"},
+        {sl:"756", epic:"SUJ0337063", name:"NASIMA BIBI", rel:"EMAM KHAN", relation:"Husband"},
+        {sl:"757", epic:"SUJ0336792", name:"SAJIT KHAN", rel:"MEHEBUBU KHAN", relation:"Father"},
+        {sl:"758", epic:"SUJ0336842", name:"AKSHAYA KUMAR MATI", rel:"GAGAN MATI", relation:"Father"},
+        {sl:"759", epic:"SUJ0337030", name:"TAMIR KHAN", rel:"PHAKU KHAN", relation:"Father"},
+        {sl:"760", epic:"SUJ0337113", name:"SOUMYARANJAN KHATOI", rel:"PRAMESH KUMAR KHATOI", relation:"Father"},
+        {sl:"761", epic:"SUJ0336867", name:"NIHARIKA SWAIN", rel:"NETRANANDA SWAIN", relation:"Father"},
+        {sl:"762", epic:"JYR2239184", name:"MANOJ KUMAR BHOL", rel:"APARTTI BHOL", relation:"Father"},
+        {sl:"763", epic:"SUJ0154880", name:"NIRANJAN MALLA", rel:"MAHENDRA MALLA", relation:"Father"},
+        {sl:"764", epic:"SUJ0767277", name:"MAITREE MALLA", rel:"PRAMESH KUMAR MALLA", relation:"Father"},
+        {sl:"765", epic:"SUJ0933911", name:"SHAKTIRAJ MALLA", rel:"PRAMESH KUMAR MALLA", relation:"Father"},
+        {sl:"766", epic:"SUJ1739721", name:"PRABIR KUMAR MALLA", rel:"BHASKAR MALLA", relation:"Father"},
+        {sl:"767", epic:"SUJ0931675", name:"SIPRA SOMYA PRIYADARSINI", rel:"PRABIR KUMAR MALLA", relation:"Father"},
+        {sl:"768", epic:"SUJ1300235", name:"RAKIRAJ MALLA", rel:"PRABIR KUMAR MALLA", relation:"Father"},
+        {sl:"769", epic:"SUJ0297036", name:"ARJUN BHOLA", rel:"APARTI BHOL", relation:"Father"},
+        {sl:"770", epic:"SUJ0799437", name:"SAUDAMINI BHOL", rel:"ARJUN BHOL", relation:"Husband"},
+        {sl:"771", epic:"SUJ0547158", name:"SAJO KHAN", rel:"ABAS KHAN", relation:"Father"},
+        {sl:"772", epic:"SUJ0799445", name:"KAMRUN BIBI", rel:"SAJO KHAN", relation:"Husband"},
+        {sl:"773", epic:"SUJ0799791", name:"ASIK KHAN", rel:"ABAS KHAN", relation:"Father"},
+        {sl:"774", epic:"SUJ0918391", name:"KARISMA BIBI", rel:"ASIK KHAN", relation:"Husband"},
+        {sl:"775", epic:"SUJ1703370", name:"AMIR KHAN", rel:"HOSEN KHAN", relation:"Father"},
+        {sl:"776", epic:"SUJ1703388", name:"TAMIJ KHAN", rel:"HOSEN KHAN", relation:"Father"},
+        {sl:"777", epic:"OR/07/053/332031", name:"HANIP KHAN", rel:"HOSEN KHAN", relation:"Father"},
+        {sl:"778", epic:"SUJ0473199", name:"KABIR KHAN", rel:"HOSEN KHAN", relation:"Father"},
+        {sl:"779", epic:"JYR2239648", name:"RAHIDA BIBI", rel:"HANIP KHAN", relation:"Husband"},
+        {sl:"780", epic:"SUJ0386516", name:"DULARI BIBI", rel:"KABIR KHAN", relation:"Husband"},
+        {sl:"781", epic:"SUJ1223288", name:"MUSTARI BEGUM", rel:"AMIR KHAN", relation:"Father"},
+        {sl:"782", epic:"SUJ1378397", name:"NAWAZ KHAN", rel:"HANIP KHAN", relation:"Father"},
+        {sl:"783", epic:"SUJ1448638", name:"RUKSAT BEGUM", rel:"DULARI BIBI", relation:"Mother"},
+        {sl:"784", epic:"SUJ0799874", name:"TASKIN BIBI", rel:"OHID KHAN", relation:"Husband"},
+        {sl:"785", epic:"SUJ1743111", name:"MOBI KHAN", rel:"JOGI KHAN", relation:"Father"},
+        {sl:"786", epic:"SUJ1395177", name:"MAMATA SWAIN", rel:"PRASANTA KUMAR BHOLA", relation:"Husband"},
+        {sl:"787", epic:"SUJ0799817", name:"SUNIL KHAN", rel:"MOBI KHAN", relation:"Father"},
+        {sl:"788", epic:"SUJ1223197", name:"APSANA BEGUM", rel:"SUNIL KHAN", relation:"Husband"},
+        {sl:"789", epic:"SUJ1314368", name:"ANIL KHAN", rel:"MOBI KHAN", relation:"Father"},
+        {sl:"790", epic:"SUJ1478601", name:"SAHINA BEGUM", rel:"AMIR KHAN", relation:"Husband"},
+        {sl:"791", epic:"SUJ0799726", name:"JAMIR KHAN", rel:"FAKU KHAN", relation:"Father"},
+        {sl:"792", epic:"SUJ1478676", name:"CHANDINI NISHAN", rel:"JAMIR KHAN", relation:"Husband"},
+        {sl:"793", epic:"SUJ1278779", name:"CHAN KHAN", rel:"YAKUB KHAN", relation:"Father"},
+        {sl:"794", epic:"SUJ1388354", name:"NURJAHAN BEGUM", rel:"TAMIR KHAN", relation:"Husband"},
+        {sl:"795", epic:"SUJ0547141", name:"SAMEER KHAN", rel:"YAKUB KHAN", relation:"Father"},
+        {sl:"796", epic:"SUJ0918557", name:"RUKSANA BIBI", rel:"SAMEER KHAN", relation:"Husband"},
+        {sl:"797", epic:"SUJ1023340", name:"HAMIR KHAN", rel:"YAKUB KHAN", relation:"Father"},
+        {sl:"798", epic:"SUJ1307792", name:"YASMIN BEGUM", rel:"HAMIR KHAN", relation:"Husband"},
+        {sl:"799", epic:"SUJ0386524", name:"SIRAJ KHAN", rel:"MEHEBOOB KHAN", relation:"Father"},
+        {sl:"800", epic:"SUJ0779264", name:"ABIT KHAN", rel:"MEHEBOOB KHAN", relation:"Father"},
+        {sl:"801", epic:"SUJ0799478", name:"KHURSIT KHAN", rel:"MEHEBOOB KHAN", relation:"Father"},
+        {sl:"802", epic:"SUJ0799411", name:"SABNAM NESHA", rel:"MEHEBOOB KHAN", relation:"Father"},
+        {sl:"803", epic:"SUJ0918409", name:"TASLIMA BIBI", rel:"SHEKH IJHAR", relation:"Husband"},
+        {sl:"804", epic:"SUJ0799833", name:"SK MUKTAR", rel:"SK SAKABAT", relation:"Father"},
+        {sl:"805", epic:"SUJ0547190", name:"SHEKH IJHAR", rel:"SHEKH JUMA", relation:"Father"},
+        {sl:"806", epic:"SUJ1386457", name:"SAGUPTA BIBI", rel:"SK MUKTAR", relation:"Husband"},
+        {sl:"807", epic:"SUJ0337097", name:"SHEIKH ZAINUL ABEDIN", rel:"SHEIKH ABUBAKAR SIDDIQUE", relation:"Father"},
+        {sl:"808", epic:"SUJ0799650", name:"SK ALLAUDDIN", rel:"SK HEDATULA", relation:"Father"},
+        {sl:"809", epic:"SUJ0799601", name:"HUSNARA BEGUM", rel:"SK ABUBAKAR SIDDIQUE", relation:"Father"},
+        {sl:"810", epic:"SUJ1223585", name:"MINARA BEGUM", rel:"SK HEDATULLA", relation:"Father"},
+        {sl:"811", epic:"SUJ0799759", name:"RUKSANA BEGUM", rel:"SK BABULU", relation:"Husband"},
+        {sl:"812", epic:"SUJ0799825", name:"SK BABUL", rel:"SK RABUL", relation:"Father"},
+        {sl:"813", epic:"JYR2239424", name:"SAIKH AMAJAT", rel:"SHAIKH KEPHAT", relation:"Father"},
+        {sl:"814", epic:"SUJ0127936", name:"RAISA BEGUM", rel:"SEKH ASANU", relation:"Husband"},
+        {sl:"815", epic:"SUJ0428250", name:"NURSABA BEGUM", rel:"SEK AMAJAD", relation:"Husband"},
+        {sl:"816", epic:"SUJ0547273", name:"SAMI BIBI", rel:"SHEK FARUK", relation:"Husband"},
+        {sl:"817", epic:"SUJ0547174", name:"SK RAJAK", rel:"SHEKH HEJATULA", relation:"Father"},
+        {sl:"818", epic:"SUJ0547182", name:"SHAIKH JAHIR", rel:"SHAIKH HEJATULA", relation:"Father"},
+        {sl:"819", epic:"SUJ0799460", name:"SK SAHIT", rel:"SK HEDATULA", relation:"Father"},
+        {sl:"820", epic:"SUJ1002526", name:"KULSUM BIBI", rel:"SK RAJAK", relation:"Husband"},
+        {sl:"821", epic:"SUJ1457886", name:"RESHAMA BEGUM", rel:"SK SAHIT", relation:"Husband"},
+        {sl:"822", epic:"SUJ1449669", name:"SK IRFAN", rel:"SK DAUD", relation:"Father"},
+        {sl:"823", epic:"SUJ1466762", name:"PAYAL BEGUM", rel:"SK ASANU", relation:"Father"},
+        {sl:"824", epic:"SUJ0154989", name:"SANJIDID BIBI", rel:"ABU SA", relation:"Husband"},
+        {sl:"825", epic:"SUJ0547216", name:"SAIKH MUJHAR", rel:"SAIKH JUMA", relation:"Father"},
+        {sl:"826", epic:"SUJ0767285", name:"RIKIJA BIBI", rel:"SK MUJHAR", relation:"Husband"},
+        {sl:"827", epic:"SUJ1743178", name:"MUDA BIBI", rel:"KALA KHAN", relation:"Husband"},
+        {sl:"828", epic:"SUJ1138775", name:"RAKESH KHAN", rel:"KALA KHAN", relation:"Father"},
+        {sl:"829", epic:"SUJ1223700", name:"RUNA BEGUM", rel:"RAJA KHAN", relation:"Husband"},
+        {sl:"830", epic:"SUJ1372879", name:"SEHEJADI BEGUM", rel:"RAKESH KHAN", relation:"Husband"},
+        {sl:"831", epic:"SUJ0127944", name:"GOLA KHAN", rel:"ISAD KHAN", relation:"Father"},
+        {sl:"832", epic:"SUJ0547307", name:"SAHISTA BIBI", rel:"JABIR KHAN", relation:"Husband"},
+        {sl:"833", epic:"SUJ0918177", name:"BITUN KHAN", rel:"ISADU KHAN", relation:"Father"},
+        {sl:"834", epic:"SUJ1259548", name:"TIKI KHAN", rel:"ISADU KHAN", relation:"Father"},
+        {sl:"835", epic:"SUJ0799668", name:"JAHANARA BIBI", rel:"ABID KHAN", relation:"Husband"},
+        {sl:"836", epic:"SUJ0547240", name:"ABID KHAN", rel:"ESIMAIL KHAN", relation:"Father"},
+        {sl:"837", epic:"SUJ0918862", name:"SAKIL KHAN", rel:"ISMAIL KHAN", relation:"Father"},
+        {sl:"838", epic:"JYR2239374", name:"EMAM KHAN", rel:"MANAN KHAN", relation:"Father"},
+        {sl:"839", epic:"SUJ1017409", name:"TARANUM PARWEEN", rel:"SULEMAN KHAN", relation:"Husband"},
+        {sl:"840", epic:"SUJ0799809", name:"SULEMAN KHAN", rel:"ISLAM KHAN", relation:"Father"},
+        {sl:"841", epic:"SUJ0799551", name:"JAKIR KHAN", rel:"ANAWAR KHAN", relation:"Father"},
+        {sl:"842", epic:"SUJ1017417", name:"SAHIDA BEGUM", rel:"JAKIR KHAN", relation:"Husband"},
+        {sl:"843", epic:"SUJ1298918", name:"WAKIR KHAN", rel:"ANUWAR KHAN", relation:"Father"},
+        {sl:"844", epic:"SUJ0547281", name:"ASSIRUDDIN SHA", rel:"ISALAM SHA", relation:"Father"},
+        {sl:"845", epic:"SUJ0547299", name:"AJHARUDHIN SAHA", rel:"ISALAM SHA", relation:"Father"},
+        {sl:"846", epic:"SUJ0934315", name:"FOUZIYA AFFRIN", rel:"NASIR UDIN SHA", relation:"Husband"},
+        {sl:"847", epic:"SUJ1223742", name:"RANAK PARWIN", rel:"ASSIRUDDIN SHA", relation:"Husband"},
+        {sl:"848", epic:"SUJ1017425", name:"SIRAJ SAHA", rel:"AJIMUDDIN SAHA", relation:"Father"},
+        {sl:"849", epic:"SUJ1223130", name:"SAIBA BEGUM", rel:"SAMSUDHINI SHA", relation:"Father"},
+        {sl:"850", epic:"SUJ1308246", name:"FAYAZ SHAH", rel:"AZEEM SHAH", relation:"Father"},
+        {sl:"851", epic:"SUJ0799734", name:"MOSINA LESA", rel:"KALIM SHA", relation:"Husband"},
+        {sl:"852", epic:"JYR2239226", name:"KALIM SA", rel:"KARIM SA", relation:"Father"},
+        {sl:"853", epic:"SUJ0154997", name:"SITARUN BIBI", rel:"NABEI SA", relation:"Husband"},
+        {sl:"854", epic:"SUJ1534288", name:"TASKIN NESHAN", rel:"ABU SAHA", relation:"Father"},
+        {sl:"855", epic:"SUJ1223247", name:"SAJUN NESHAN", rel:"JALIL SHA", relation:"Father"},
+        {sl:"856", epic:"SUJ1299601", name:"TABREZ SHA", rel:"JALIL SHA", relation:"Father"},
+        {sl:"857", epic:"SUJ0547091", name:"TAJIMUN BIBI", rel:"SAJAN SHA", relation:"Husband"},
+        {sl:"858", epic:"JYR2239358", name:"SEK LATIPHAR RAHEMAN", rel:"SEK ABUDUL", relation:"Father"},
+        {sl:"859", epic:"SUJ0799593", name:"SK HABIBAR RAHMAN", rel:"SHEK ABDUL JALIL", relation:"Father"},
+        {sl:"860", epic:"JYR2239754", name:"KHURASID BEGUM", rel:"JAHIR KHAN", relation:"Husband"},
+        {sl:"861", epic:"SUJ1470285", name:"JUNAID KHAN", rel:"JAHIR KHAN", relation:"Father"},
+        {sl:"862", epic:"JYR2239341", name:"WAHID KHAN", rel:"CHHAKU KHAN", relation:"Father"},
+        {sl:"863", epic:"JYR2239473", name:"FARID KHAN", rel:"CHHAKU KHAN", relation:"Father"},
+        {sl:"864", epic:"SUJ0548339", name:"SEHERA BIBI", rel:"SARIF KHAN", relation:"Husband"},
+        {sl:"865", epic:"SUJ0154955", name:"SAGEER KHAN", rel:"CHHAKU KHAN", relation:"Father"},
+        {sl:"866", epic:"SUJ0785311", name:"SAMSARA BEGUM", rel:"TAHIR KHAN", relation:"Husband"},
+        {sl:"867", epic:"SUJ0548263", name:"RESHMA SULATANA", rel:"FARID KHAN", relation:"Husband"},
+        {sl:"868", epic:"SUJ0799619", name:"MAHERA KHATUN", rel:"WAHID KHAN", relation:"Husband"},
+        {sl:"869", epic:"SUJ0428334", name:"NAZIR KHAN", rel:"CHHAKU KHAN", relation:"Father"},
+        {sl:"870", epic:"SUJ0785352", name:"MUNATAJ KHAN", rel:"INUSU KHAN", relation:"Father"},
+        {sl:"871", epic:"SUJ1139138", name:"AKALIMA BEGUM", rel:"IDRISH KHAN", relation:"Husband"},
+        {sl:"872", epic:"SUJ0918458", name:"KRUTANJALI PRADHAN", rel:"SANJIP KUMAR RATH", relation:"Husband"},
+        {sl:"873", epic:"SUJ1014406", name:"DEVI PRASAD PRADHAN", rel:"KEDARESWAR PRADHAN", relation:"Father"},
+        {sl:"874", epic:"SUJ0386490", name:"DURGAPRASAD PRADHAN", rel:"PRABIR KUMAR PRADHAN", relation:"Father"},
+        {sl:"875", epic:"SUJ1139120", name:"PRACHHANA SWAIN", rel:"DURGAPRASAD PRADHAN", relation:"Husband"},
+        {sl:"876", epic:"SUJ0767376", name:"MANJULATA PRADHAN", rel:"ASHOK KUMAR PRADHAN", relation:"Husband"},
+        {sl:"877", epic:"SUJ1002781", name:"PUSPANJALI PRADHAN", rel:"ARABINDA PRADHAN", relation:"Father"},
+        {sl:"878", epic:"SUJ1139054", name:"BISHNU PRASAD PRADHAN", rel:"ASHOK KUMAR PRADHAN", relation:"Father"},
+        {sl:"879", epic:"SUJ1271477", name:"ANJALI PRADHAN", rel:"ARABINDHA PRADHAN", relation:"Father"},
+        {sl:"880", epic:"JYR1605245", name:"MANORANJAN PRADHAN", rel:"DWIJABAR PRADHAN", relation:"Father"},
+        {sl:"881", epic:"SUJ0428508", name:"RASMITA PRADHAN", rel:"MANORANJAN PRADHAN", relation:"Husband"},
+        {sl:"882", epic:"JYR2239416", name:"SUCHITRA PRADHAN", rel:"BICHITRANANDA PRADHAN", relation:"Husband"},
+        {sl:"883", epic:"SUJ0918441", name:"GYANARANJAN PRADHAN", rel:"PABITRA PRADHAN", relation:"Father"},
+        {sl:"884", epic:"SUJ0297051", name:"DIPTIRANJAN MALLA", rel:"SIBABRATA MALLA", relation:"Father"},
+        {sl:"885", epic:"SUJ0799429", name:"SAUMYA RARAJAN MALLA", rel:"SIBABRAT MALLA", relation:"Father"},
+        {sl:"886", epic:"SUJ0799775", name:"KAUSHALYA SWAIN", rel:"RABINDRA PRADHAN", relation:"Husband"},
+        {sl:"887", epic:"SUJ0336891", name:"RASMIKANTA PRADHAN", rel:"PRAMESH PRADHAN", relation:"Father"},
+        {sl:"888", epic:"SUJ0799841", name:"SHUBHASRI SUBHASMITA PRADHI", rel:"UMAKANTA PRADHAN", relation:"Husband"},
+        {sl:"889", epic:"SUJ1250984", name:"YAJNYASENI PRADHAN", rel:"RAJKISHOR PRADHAN", relation:"Father"},
+        {sl:"890", epic:"SUJ0931717", name:"LIPINA SWAIN", rel:"SUMANTA KUMAR PRADHNA", relation:"Husband"},
+        {sl:"891", epic:"SUJ1014414", name:"DEEPSIKHA PRADHAN", rel:"KSHIROD PRADHAN", relation:"Father"},
+        {sl:"892", epic:"SUJ1307388", name:"RIMARANI PRADHAN", rel:"KHIROD KUMAR PRADHAN", relation:"Father"},
+        {sl:"893", epic:"SUJ0127977", name:"PRASNHAN KUMAR PRADHAN", rel:"SACHINDRA NATH PRADHAN", relation:"Father"},
+        {sl:"894", epic:"SUJ0548388", name:"PRASANTA KUMAR PRADHAN", rel:"SACHINDRA NATH PRADHAN", relation:"Father"},
+        {sl:"895", epic:"SUJ0548362", name:"PUSPITA PRADHAN", rel:"PRASANTA KUMAR PRADHAN", relation:"Husband"},
+        {sl:"896", epic:"SUJ1511765", name:"SUJATA BISWAL", rel:"CHANDRAKANT PRADHAN", relation:"Husband"},
+        {sl:"897", epic:"SUJ1745108", name:"JATADHARI MALLA", rel:"GAGAN BIHARI MALLA", relation:"Father"},
+        {sl:"898", epic:"SUJ1733260", name:"SUNDAR MALLA", rel:"GAGAN BIHARI MALLA", relation:"Father"},
+        {sl:"899", epic:"SUJ0547075", name:"SAUBHAGYA MALLA", rel:"RABINDRA KUMAR MALLA", relation:"Father"},
+        {sl:"900", epic:"SUJ0918193", name:"SHUBHASIS MALLA", rel:"BHIMASEN MALLA", relation:"Father"},
+        {sl:"901", epic:"SUJ1502608", name:"SAURABHA MALLA", rel:"JATADHARI MALLA", relation:"Father"},
+        {sl:"902", epic:"SUJ1701515", name:"PARESH KUMAR BHOL", rel:"BIDYADHAR BHOL", relation:"Father"},
+        {sl:"903", epic:"SUJ1355056", name:"SUBHASHRI BHOLA", rel:"NARESH CHANDRA BHOL", relation:"Father"},
+        {sl:"904", epic:"SUJ1563048", name:"SWAPNA SARIT BHOLA", rel:"NARESH CHANDRA BHOLA", relation:"Father"},
+        {sl:"905", epic:"SUJ0548370", name:"CHANDRAKANTA PRADHAN", rel:"JATINDRA NATH PRADHAN", relation:"Father"},
+        {sl:"906", epic:"SUJ0932392", name:"SANJUKTA BHOLA", rel:"BRAHMANANDA BHOLA", relation:"Father"},
+        {sl:"907", epic:"SUJ0934067", name:"RUPALI BHOLA", rel:"BRAHMANANDA BHOLA", relation:"Father"},
+        {sl:"908", epic:"SUJ1717529", name:"PRAMESH BHOL", rel:"BANDHU BHOL", relation:"Father"},
+        {sl:"909", epic:"SUJ1717495", name:"KARTTIK BHOL", rel:"BANDHU BHOL", relation:"Father"},
+        {sl:"910", epic:"SUJ0547125", name:"PRASANTA KUMAR BHOL", rel:"DURYODHAN BHOL", relation:"Father"},
+        {sl:"911", epic:"SUJ0548792", name:"DUSMANTA KUMAR BHOL", rel:"DURYODHAN BHOL", relation:"Father"},
+        {sl:"912", epic:"SUJ1002799", name:"MAMATA SWAIN", rel:"PRASANTA KUMAR BHOLA", relation:"Husband"},
+        {sl:"913", epic:"SUJ1223668", name:"ASHISH KUMAR BHOLA", rel:"NIRANJANA BHOLA", relation:"Father"},
+        {sl:"914", epic:"SUJ1139039", name:"ISWAR SAHOO", rel:"KUMAR SAHOO", relation:"Father"},
+        {sl:"915", epic:"SUJ1372929", name:"SANKAR SAHOO", rel:"KUMAR SAHOO", relation:"Father"},
+        {sl:"916", epic:"SUJ1265305", name:"LOPAMUDRA SAHOO", rel:"ISWAR SAHOO", relation:"Husband"},
+        {sl:"917", epic:"SUJ1372291", name:"SUBHALAXMI SAHOO", rel:"SANKAR SAHOO", relation:"Husband"},
+        {sl:"918", epic:"SUJ0428359", name:"SUKANTA KUMAR SAHOO", rel:"NABAGHAN SAHU", relation:"Father"},
+        {sl:"919", epic:"SUJ1056936", name:"AKLIMA BIBI", rel:"SAKIL KHAN", relation:"Husband"},
+        {sl:"920", epic:"SUJ1241678", name:"SUCHITRA SAHOO", rel:"SUKANTA SAHOO", relation:"Husband"},
+        {sl:"921", epic:"SUJ0155119", name:"NASIMA BIBI", rel:"S K DAUD", relation:"Husband"},
+        {sl:"922", epic:"SUJ05487208", name:"PRASANTA SWAIN", rel:"BHRAMAR SWAIN", relation:"Father"},
+        {sl:"923", epic:"SUJ0128116", name:"SABYASACHI MALLA", rel:"BRAHMANANDA MALLA", relation:"Father"},
+        {sl:"924", epic:"SUJ0799577", name:"LALU PRASAD MALLA", rel:"BRAHMANANDA MALLA", relation:"Father"},
+        {sl:"925", epic:"SUJ0934323", name:"ANUPAMA MALLA", rel:"SUKANTA KUMAR MALLA", relation:"Husband"},
+        {sl:"926", epic:"SUJ0297069", name:"NIHARIKA MALLA", rel:"UPENDRA MALLA", relation:"Father"},
+        {sl:"927", epic:"SUJ1224336", name:"KARAN KUMAR MALLA", rel:"SUKANT KUMAR MALLA", relation:"Father"},
+        {sl:"928", epic:"SUJ1299429", name:"SAMAPTIKA MALLA", rel:"SUKANTA KUMAR MALLA", relation:"Father"},
+        {sl:"929", epic:"SUJ0933937", name:"PRASANTA KUMAR BHOLA", rel:"PRAMESH BHOLA", relation:"Father"},
+        {sl:"930", epic:"SUJ1014471", name:"PALLABI PRIYADARSHINI", rel:"PRAMESH KUMAR KHATOI", relation:"Father"},
+        {sl:"931", epic:"SUJ1250000", name:"ROJALIN MAHARATHA", rel:"JUDHISTHIR KHATOI", relation:"Husband"},
+        {sl:"932", epic:"SUJ0918847", name:"PRADEEP RANJAN KHATOI", rel:"PRAKASH CHANDRA KHATOI", relation:"Father"},
+        {sl:"933", epic:"SUJ0128017", name:"PRATAP KHATOI", rel:"MADHABANANDA KHATOI", relation:"Father"},
+        {sl:"934", epic:"SUJ0547935", name:"MAHATAP KHATOI", rel:"MADHABANANDA KHATOI", relation:"Father"},
+        {sl:"935", epic:"SUJ1534346", name:"SUBHADRA KHATOI", rel:"UTTAP KHATOI", relation:"Husband"},
+        {sl:"936", epic:"SUJ0292318", name:"ABAKASH HATI", rel:"PURNNACHANDRA HATI", relation:"Father"},
+        {sl:"937", epic:"SUJ0918854", name:"SWARNALATA HATI", rel:"ABAKASH HATI", relation:"Husband"},
+        {sl:"938", epic:"SUJ1388891", name:"PRIYANKA PRIYADARSHINI HATI", rel:"PRAKASH CHANDRA HATI", relation:"Father"},
+        {sl:"939", epic:"SUJ0547661", name:"MONALIN SWAIN", rel:"DILLIP KUMAR SWAIN", relation:"Father"},
+        {sl:"940", epic:"SUJ0799569", name:"SUNIL KUMAR SWAIN", rel:"DILIP KUMAR SWAIN", relation:"Father"},
+        {sl:"941", epic:"SUJ0548701", name:"RASMIKANTA PADHIARI", rel:"DEBENDRA PADHIARI", relation:"Father"},
+        {sl:"942", epic:"SUJ0799643", name:"JHUNA PADHIARY", rel:"MAHENDRA PADHIARY", relation:"Husband"},
+        {sl:"943", epic:"SUJ0386565", name:"MAHENDRA PADIARI", rel:"MANGULI PADIARI", relation:"Father"},
+        {sl:"944", epic:"SUJ0918300", name:"JITENDRA PADHIARY", rel:"MAMAGULI PADHIARY", relation:"Father"},
+        {sl:"945", epic:"SUJ1260512", name:"PRAVATI PADHIARI", rel:"RAJENDRA PADHIARI", relation:"Husband"},
+        {sl:"946", epic:"JYR2239242", name:"NALINIKANTA SWAIN", rel:"AKSHAY KUMAR SWAIN", relation:"Father"},
+        {sl:"947", epic:"JYR2246734", name:"UMAKANTA SWAIN", rel:"AKSHAY KUMAR SWAIN", relation:"Father"},
+        {sl:"948", epic:"SUJ0548552", name:"PUSPITA CHHATOI", rel:"RASMIKANTA SWAIN", relation:"Husband"},
+        {sl:"949", epic:"SUJ0547380", name:"SAUBHAGYA RANJAN SWAIN", rel:"BIJAYA KUMAR SWAIN", relation:"Father"},
+        {sl:"950", epic:"SUJ1465467", name:"BAISHALI JENA", rel:"SAUBHAGYA RANJAN SWAIN", relation:"Husband"},
+        {sl:"951", epic:"SUJ0155085", name:"SUJATA MALLA", rel:"SANGRAM KUMAR MALLA", relation:"Husband"},
+        {sl:"952", epic:"SUJ0548123", name:"LAXMIPRIYA MALLA", rel:"DURGAPRASAD MALLA", relation:"Husband"},
+        {sl:"953", epic:"SUJ1014422", name:"LIKI KHATOI", rel:"SANTOSH KUMAR KHATOI", relation:"Father"},
+        {sl:"954", epic:"SUJ0799767", name:"SAROJINI MALLA", rel:"SUKANTA KUMAR MALLA", relation:"Husband"},
+        {sl:"955", epic:"SUJ0428516", name:"PRATAP KUMAR MALLA", rel:"ANTARYAMI MALLA", relation:"Father"},
+        {sl:"956", epic:"SUJ0547315", name:"ARNAPURNA PADHIARI", rel:"SANKARSAN PADHIARI", relation:"Husband"},
+        {sl:"957", epic:"SUJ1468628", name:"ASISHA KUMAR PADHIARY", rel:"SANKAR PADHIARY", relation:"Father"},
+        {sl:"958", epic:"JYR2239218", name:"KAUSIK RAUT", rel:"PURNNACHANDRA RAUT", relation:"Father"},
+        {sl:"959", epic:"SUJ0785360", name:"RUBI ROUT", rel:"PARTHASARATHI ROUT", relation:"Husband"},
+        {sl:"960", epic:"SUJ0155036", name:"ABINASH BHOL", rel:"SURENDRA BHOL", relation:"Father"},
+        {sl:"961", epic:"SUJ0548743", name:"SAROJ KUMAR RAUT", rel:"BICHITRANANDA RAUT", relation:"Father"},
+        {sl:"962", epic:"SUJ1300276", name:"BAISHAKHI ROUT", rel:"GANGADHAR ROUT", relation:"Father"},
+        {sl:"963", epic:"SUJ1448299", name:"NEHA ROUT", rel:"GANGADHAR ROUT", relation:"Father"},
+        {sl:"964", epic:"SUJ0428524", name:"SANJAYA KUMAR MALLA", rel:"AKSHAYA KUMAR MALL", relation:"Father"},
+        {sl:"965", epic:"SUJ1443571", name:"SRABANA KUMAR MALLA", rel:"BIJAY KUMAR MALLA", relation:"Father"},
+        {sl:"966", epic:"SUJ1250109", name:"MAMALI MALLA", rel:"SANJAYA KUMAR MALLA", relation:"Husband"},
+        {sl:"967", epic:"SUJ0779249", name:"PRATAP KUMAR MALLA", rel:"LAXMAN MALLA", relation:"Father"},
+        {sl:"968", epic:"SUJ0337188", name:"RINA MALLA", rel:"PRATAP KUMAR MALLA", relation:"Husband"},
+        {sl:"969", epic:"SUJ1014448", name:"TRINATH MALLA", rel:"ABHIMANYU MALLA", relation:"Father"},
+        {sl:"970", epic:"SUJ1014455", name:"SOUMYA RANJAN MALLA", rel:"ABHIMANYU MALLA", relation:"Father"},
+        {sl:"971", epic:"SUJ1385194", name:"LINGARAJ MALLA", rel:"KALPANA MALLA", relation:"Mother"},
+        {sl:"972", epic:"SUJ1569268", name:"TUKUNA MALLA", rel:"LAKSHMAN MALLA", relation:"Father"},
+        {sl:"973", epic:"SUJ1563030", name:"TRILOCHAN MALLA", rel:"TUKUNA MALLA", relation:"Father"},
+        {sl:"974", epic:"SUJ1193770", name:"MANORANJAN MALLA", rel:"RATNAKAR MALLA", relation:"Father"},
+        {sl:"975", epic:"SUJ0547364", name:"SWARNALATA SWAIN", rel:"BASANTA KUMAR SWAIN", relation:"Husband"},
+        {sl:"976", epic:"SUJ0547356", name:"DIGANTA SWAIN", rel:"BRUNDABAN SWAIN", relation:"Father"},
+        {sl:"977", epic:"SUJ1752104", name:"BHARAT KUMAR SWAIN", rel:"CHANDRASEKHAR SWAIN", relation:"Father"},
+        {sl:"978", epic:"JYR2239630", name:"TIKI SWAIN", rel:"BHARAT KUMAR SWAIN", relation:"Husband"},
+        {sl:"979", epic:"SUJ0547703", name:"SABITA SWAIN", rel:"PRASANTA KUMAR SWAIN", relation:"Husband"},
+        {sl:"980", epic:"JYR2239622", name:"MANI SWAIN", rel:"DUSHMAT KUMAR SWAIN", relation:"Husband"},
+        {sl:"981", epic:"SUJ0547810", name:"GITANJALI SWAIN", rel:"ARAT KUMAR SWAIN", relation:"Husband"},
+        {sl:"982", epic:"SUJ0547786", name:"SASMITA SWAIN", rel:"BIBHUNANANDA SWAIN", relation:"Husband"},
+        {sl:"983", epic:"SUJ0547109", name:"GAYATRI SWAIN", rel:"SUSANTA KUMAR SWAIN", relation:"Husband"},
+        {sl:"984", epic:"SUJ1447697", name:"BISWAJITA SWAIN", rel:"BHARAT SWAIN", relation:"Father"},
+        {sl:"985", epic:"SUJ1446814", name:"NIBEDITA SWAIN", rel:"DUSMANTA SWAIN", relation:"Father"},
+        {sl:"986", epic:"SUJ0799510", name:"RASMITA JENA", rel:"PRAVAT KUMAR SWAIN", relation:"Husband"},
+        {sl:"987", epic:"SUJ0799882", name:"BAIBANTA KUMAR SWAIN", rel:"BENUDHAR SWAIN", relation:"Father"},
+        {sl:"988", epic:"SUJ0547224", name:"BIBHUTI BHUSHAN SWAIN", rel:"MANUDHAR SWAIN", relation:"Father"},
+        {sl:"989", epic:"SUJ0918938", name:"SAROJINI SWAIN", rel:"BAIBANTA KUMAR SWAIN", relation:"Husband"},
+        {sl:"990", epic:"SUJ1223692", name:"MANORAMA SWAIN", rel:"KHIERNDRA KUMAR SWAIN", relation:"Husband"},
+        {sl:"991", epic:"SUJ0547232", name:"KHIERNDRA KUMAR SWAIN", rel:"MANUDHAR SWAIN", relation:"Father"},
+        {sl:"992", epic:"SUJ0547588", name:"DUSMANTA MATI", rel:"BABAJI MATI", relation:"Father"},
+        {sl:"993", epic:"JYR2246775", name:"SIBABRAT KHATOI", rel:"BENUDHAR KHATOI", relation:"Father"},
+        {sl:"994", epic:"SUJ0918805", name:"DEV PRASAD KHATOI", rel:"BENUDHAR KHATOI", relation:"Father"},
+        {sl:"995", epic:"SUJ1139062", name:"SUNIL KHATOI", rel:"TUKUNA KHATOI", relation:"Father"},
+        {sl:"996", epic:"SUJ1167485", name:"SOUMYA RANJAN BHOL", rel:"AMARESWAR BHOL", relation:"Father"},
+        {sl:"997", epic:"SUJ0548586", name:"KABITA DEI", rel:"PRATAP KUMAR BHOL", relation:"Husband"},
+        {sl:"998", epic:"SUJ0386581", name:"PRATAP KUMAR BHOL", rel:"RAMESH BHOL", relation:"Father"},
+        {sl:"999", epic:"SUJ1232404", name:"BISWAKANTI BHOL", rel:"PRAMOD KUMAR BHOL", relation:"Father"},
+        {sl:"1000", epic:"SUJ0799866", name:"LAXMIPRIYA BHOLA", rel:"PRADIPTA BHOLA", relation:"Husband"},
+        {sl:"1001", epic:"SUJ0428292", name:"MANJULATA MALLA", rel:"BISWAJIT MALLA", relation:"Husband"},
+        {sl:"1002", epic:"SUJ0155101", name:"SUBHADRA MALA", rel:"JATADHARI MALA", relation:"Father"},
+        {sl:"1003", epic:"SUJ0932384", name:"SARASWATI MALLA", rel:"RANAJIT MALLA", relation:"Husband"},
+        {sl:"1004", epic:"SUJ1138767", name:"SONALIKA MALLA", rel:"RANJANKANTA MALLA", relation:"Father"},
+        {sl:"1005", epic:"SUJ1466846", name:"SATYAJIT MALLA", rel:"RANJANKANTA MALLA", relation:"Father"},
+        {sl:"1006", epic:"SUJ1267624", name:"CHARCHIKA MALLA", rel:"BATAKRUSHNA MALLA", relation:"Father"},
+        {sl:"1007", epic:"SUJ0933903", name:"RASMIKANTA BHOLA", rel:"BENUDHAR BHOLA", relation:"Father"},
+        {sl:"1008", epic:"SUJ0932418", name:"LIPIKA BHOLA", rel:"PARADESI BHOLA", relation:"Husband"},
+        {sl:"1009", epic:"SUJ0428391", name:"SASMITA RAUT", rel:"SAROJ KUMAR BHOL", relation:"Husband"},
+        {sl:"1010", epic:"SUJ0155069", name:"SANJIB KUMAR MALA", rel:"DHRUB MALA", relation:"Father"},
+        {sl:"1011", epic:"SUJ0767301", name:"MINATI MALLA", rel:"RAJIB MALLA", relation:"Husband"},
+        {sl:"1012", epic:"SUJ0799858", name:"PRAGYNA PARAMITA PRADHAN", rel:"SUKANTA KUMAR BHOLA", relation:"Husband"},
+        {sl:"1013", epic:"SUJ1139179", name:"JHILLILATA PATRA", rel:"SANJIB KUMAR MALLA", relation:"Husband"},
+        {sl:"1014", epic:"SUJ0128066", name:"PRABHAT MALLA", rel:"BANSIDHAR MALLA", relation:"Father"},
+        {sl:"1015", epic:"SUJ0767368", name:"NAMITA MALLA", rel:"ROHIT KUMAR MALLA", relation:"Husband"},
+        {sl:"1016", epic:"SUJ0767350", name:"BINODINI MALLA", rel:"PRAVAT MALLA", relation:"Husband"},
+        {sl:"1017", epic:"SUJ0767269", name:"RAJENDRA KUMAR MALLA", rel:"BENUDHAR MALLA", relation:"Father"},
+        {sl:"1018", epic:"SUJ0767319", name:"SWARNALATA MALLA", rel:"PRATAP KUMAR MALLA", relation:"Husband"},
+        {sl:"1019", epic:"SUJ1357748", name:"SUBHADARSHINI NAYAK", rel:"PRANATIBALA DEI", relation:"Mother"},
+        {sl:"1020", epic:"SUJ1262799", name:"BASANTI RAY", rel:"BASHANTA KUMAR MALLA", relation:"Husband"},
+        {sl:"1021", epic:"SUJ1002823", name:"RAKESH KUMAR MALLA", rel:"RAMESH CHANDRA MALLA", relation:"Father"},
+        {sl:"1022", epic:"SUJ1534213", name:"AJIT MALLA", rel:"ARAT MALLA", relation:"Father"},
+        {sl:"1023", epic:"SUJ0428276", name:"JYOTIRANJAN PRADHAN", rel:"PARESH KUMAR PRADHAN", relation:"Father"},
+        {sl:"1024", epic:"SUJ1391192", name:"PRATYUSH KUMAR PRADHAN", rel:"RAMESH CHANDRA PRADHAN", relation:"Father"},
+        {sl:"1025", epic:"SUJ0799700", name:"KABITA PRADHAN", rel:"GOUTAM PRADHAN", relation:"Husband"},
+        {sl:"1026", epic:"SUJ0547117", name:"CHITTARANJAN PRADHAN", rel:"BHAGYANIDHI PRADHAN", relation:"Father"},
+        {sl:"1027", epic:"SUJ0933929", name:"KARISMA PRADHAN", rel:"DAYANIDHI PRADHAN", relation:"Father"},
+        {sl:"1028", epic:"SUJ1002740", name:"RASMIRANJAN PRADHAN", rel:"BHAGYANIDHI PRADHAN", relation:"Father"},
+        {sl:"1029", epic:"SUJ1223676", name:"SUMANTA PRADHAN", rel:"DAYANIDHI PRADHAN", relation:"Father"},
+        {sl:"1030", epic:"SUJ0428581", name:"SANJULATA NAYAK", rel:"GOBARDHAN PRADHAN", relation:"Husband"},
+        {sl:"1031", epic:"SUJ1002831", name:"SWAPNARANI PRADHAN", rel:"ISWAR CHANDRA PRADHAN", relation:"Father"},
+        {sl:"1032", epic:"SUJ0548834", name:"TAPAN KUMAR PRADHAN", rel:"ARTTATRAN PRADHAN", relation:"Father"},
+        {sl:"1033", epic:"SUJ1002757", name:"ANSHUMAN PRADHAN", rel:"ARTTATRAN PRADHAN", relation:"Father"},
+        {sl:"1034", epic:"SUJ0799544", name:"MANASI JENA", rel:"SUSANTA KUMAR SAHOO", relation:"Husband"},
+        {sl:"1035", epic:"SUJ0547133", name:"RASMIKANTA SAHOO", rel:"BRAJAKISHOR SAHOO", relation:"Father"},
+        {sl:"1036", epic:"SUJ0547265", name:"SOUMYAKANTA SAHOO", rel:"BRAJAKISHOR SAHOO", relation:"Father"},
+        {sl:"1037", epic:"SUJ0547166", name:"SUMITRA SAHOO", rel:"BAISHNAB SAHOO", relation:"Husband"},
+        {sl:"1038", epic:"SUJ1139070", name:"SUJATA SWAIN", rel:"PABITRA KUMAR KHATOI", relation:"Husband"},
+        {sl:"1039", epic:"SUJ0428318", name:"TIKINA KHATOI", rel:"RABINDRA KHATOI", relation:"Husband"},
+        {sl:"1040", epic:"SUJ0428417", name:"RAJAKISHOR KHATOI", rel:"INDRAMANI KHATOI", relation:"Father"},
+        {sl:"1041", epic:"SUJ0918789", name:"MANDAKIN KHATOI", rel:"INDRAMANI KHATOI", relation:"Father"},
+        {sl:"1042", epic:"SUJ1138999", name:"SUJATA PRADHAN", rel:"PRASANTA KUMAR PRADHAN", relation:"Husband"},
+        {sl:"1043", epic:"SUJ1298603", name:"CHANDAN PRADHAN", rel:"PRASANT KUMAR PRADHAN", relation:"Father"},
+        {sl:"1044", epic:"SUJ1534163", name:"PRIYATAMA PRADHAN", rel:"PRASHANTA KUMAR PRADHAN", relation:"Father"},
+        {sl:"1045", epic:"SUJ0799585", name:"LINGARAJ PRADHAN", rel:"KARTIK PRADHAN", relation:"Father"},
+        {sl:"1046", epic:"SUJ1449651", name:"MADHUSMITA PRADHAN", rel:"SIBA PRADHAN", relation:"Husband"},
+        {sl:"1047", epic:"SUJ1002807", name:"SIBA PRADHAN", rel:"KARTIK PRADHAN", relation:"Father"},
+        {sl:"1048", epic:"SUJ0548396", name:"JAGABANDHU PRADHAN", rel:"AMIN PRADHAN", relation:"Father"},
+        {sl:"1049", epic:"SUJ0767335", name:"NAYANA PRADHAN", rel:"JAGABANDHU PRADHAN", relation:"Husband"},
+        {sl:"1050", epic:"SUJ1138759", name:"SNEHALATA PRADHAN", rel:"RABINDRANATH PRADHAN", relation:"Father"},
+        {sl:"1051", epic:"SUJ0918755", name:"KABITARANI PRADHAN", rel:"SACHINDRANATH PRADHAN", relation:"Father"},
+        {sl:"1052", epic:"SUJ0918664", name:"BABITARANI PRADHAN", rel:"SACHINDRANATH PRADHAN", relation:"Father"},
+        {sl:"1053", epic:"SUJ1139013", name:"SONALIKA PRADHAN", rel:"RABINDRANATH PRADHAN", relation:"Father"},
+        {sl:"1054", epic:"SUJ1002815", name:"GITANJALI PRADHAN", rel:"CHHABINDRA PRADHAN", relation:"Father"},
+        {sl:"1055", epic:"SUJ0931733", name:"MALATI MATI", rel:"SANJAYA KUMAR MATI", relation:"Husband"},
+        {sl:"1056", epic:"SUJ1002773", name:"ARABINDA HATI", rel:"KAILASH CHANDRA HATI", relation:"Father"},
+        {sl:"1057", epic:"SUJ1002765", name:"SUMITRA HATI", rel:"ARABINDA HATI", relation:"Husband"},
+        {sl:"1058", epic:"JYR1565142", name:"RASHMITA KHATOI", rel:"BHAGABAT KHATOI", relation:"Husband"},
+        {sl:"1059", epic:"JYR1565167", name:"RINA PRADHAN", rel:"PURNNACHANDRA PRADHAN", relation:"Husband"},
+        {sl:"1060", epic:"JYR1565159", name:"SHASMITA SWAIN", rel:"PRASANTA SWAIN", relation:"Husband"},
+        {sl:"1061", epic:"SUJ0230615", name:"ANNASUYA MALLA", rel:"SANJAY KUMAR MALLA", relation:"Husband"},
+        {sl:"1062", epic:"SUJ0386680", name:"KAUSHALYA MALLA", rel:"SUNDAR MALLA", relation:"Husband"},
+        {sl:"1063", epic:"SUJ0128124", name:"KALPANA BHOL", rel:"SANTOSH BHOL", relation:"Husband"},
+        {sl:"1064", epic:"SUJ0386656", name:"SANGITA MALLA", rel:"JATADHARI MALLA", relation:"Husband"},
+        {sl:"1065", epic:"SUJ0128157", name:"ROJALIN PRADHAN", rel:"SUKANTA KUMAR PRADHAN", relation:"Husband"},
+        {sl:"1066", epic:"SUJ0386649", name:"KALPANA SAHU", rel:"PRASANTA SAHU", relation:"Husband"},
+        {sl:"1067", epic:"SUJ0128140", name:"JHINA BHOL", rel:"BIDESI BHOL", relation:"Husband"},
+        {sl:"1068", epic:"JYR1565134", name:"LAXMIPRIYA SWAIN", rel:"UMAKANTA BHOL", relation:"Husband"},
+        {sl:"1069", epic:"JYR1565100", name:"CHITRASEN MALLA", rel:"BICHITRANANDA MALLA", relation:"Father"},
+        {sl:"1070", epic:"SUJ0230623", name:"SURYAKANTA PRADHAN", rel:"JACHINDRA NATH PRADHAN", relation:"Father"},
+        {sl:"1071", epic:"SUJ0386631", name:"NASIR UDDIN SAHA", rel:"ISLAM SAHA", relation:"Father"},
+        {sl:"1072", epic:"SUJ0230631", name:"TAHIR KHAN", rel:"CHHAKU KHAN", relation:"Father"},
+        {sl:"1073", epic:"SUJ1593664", name:"SWAGATIKA MALLA", rel:"UPENDRA NATHA MALLA", relation:"Father"},
+        {sl:"1074", epic:"SUJ1467281", name:"KALPANA SETHI", rel:"NISIKANTA SWAIN", relation:"Husband"},
+        {sl:"1075", epic:"SUJ1257757", name:"AFASANA BIBI", rel:"BITUN KHAN", relation:"Husband"},
+        {sl:"1076", epic:"JYR1565118", name:"GANESH PRASAD MALLA", rel:"SURENDRA NATH MALLA", relation:"Father"},
+        {sl:"1077", epic:"SUJ1563980", name:"JITENDRA PADHIARI", rel:"MANGULI PADHIARI", relation:"Father"},
+        {sl:"1078", epic:"SUJ1249747", name:"SUDAM BHOLA", rel:"BRAMHANANDA BHOLA", relation:"Father"},
+        {sl:"1079", epic:"SUJ1457696", name:"NAZMA KHATUN", rel:"SHAKH JAHIR", relation:"Husband"},
+        {sl:"1080", epic:"SUJ1594563", name:"LAXMIPRIYA ROUT", rel:"RABINDRA ROUT", relation:"Father"},
+        {sl:"1081", epic:"SUJ1596683", name:"RAJALAXMI SAHOO", rel:"RAJAKISHOR KHATOI", relation:"Husband"},
+        {sl:"1082", epic:"SUJ1601368", name:"BISWAJIT PRADHAN", rel:"PABITRA PRADHAN", relation:"Father"},
+        {sl:"1083", epic:"SUJ1603174", name:"KALYANI BISWAL", rel:"BIRANCHI BISWAL", relation:"Husband"},
+        {sl:"1084", epic:"SUJ1604735", name:"BABUL BISWAL", rel:"SUKADEBA BISWAL", relation:"Father"},
+        {sl:"1085", epic:"SUJ1604685", name:"SONALI BISWAL", rel:"NIRANJAN BISWAL", relation:"Father"},
+        {sl:"1086", epic:"SUJ1606300", name:"JEEBANSRI KHATOI", rel:"SANTOSH KUMAR KHATOI", relation:"Father"},
+        {sl:"1087", epic:"SUJ1606383", name:"TRINATHA BHOLA", rel:"ISWAR CHANDRA BHOLA", relation:"Father"},
+        {sl:"1088", epic:"SUJ1611094", name:"BIKASHA BHOLA", rel:"SANKAR PRASAD BHOLA", relation:"Father"},
+        {sl:"1089", epic:"SUJ1611839", name:"SUMITRA BISWAL", rel:"UMAKANTA SWAIN", relation:"Husband"},
+        {sl:"1090", epic:"SUJ1614262", name:"LOPAMUDRA KHATOI", rel:"SANTOSH KUMAR KHATOI", relation:"Father"},
+        {sl:"1091", epic:"SUJ1614213", name:"RASHMI RANJAN KHATOI", rel:"SOMANATHA KHATOI", relation:"Father"},
+        {sl:"1092", epic:"SUJ1614056", name:"PRIYATAMA BHOLA", rel:"KAILASH BHOLA", relation:"Father"},
+        {sl:"1093", epic:"SUJ1623750", name:"SUSHREE NIBEDITA BARIK", rel:"NIRANJAN BARIK", relation:"Father"},
+        {sl:"1094", epic:"SUJ1627645", name:"PUSPARANI ROUTRAY", rel:"RAMESH CHANDRA ROUTRAY", relation:"Husband"},
+        {sl:"1095", epic:"SUJ1627462", name:"ABHIJIT MALLA", rel:"ARAT MALLA", relation:"Father"},
+        {sl:"1096", epic:"SUJ1629138", name:"ANKITA JENA", rel:"NANDAKISHOR JENA", relation:"Father"},
+        {sl:"1097", epic:"SUJ1630797", name:"BAISHAKHI BISWAL", rel:"MAHESWAR BISWAL", relation:"Father"},
+        {sl:"1098", epic:"SUJ1630813", name:"SONALI SWAIN", rel:"BISWAJIT ROUT", relation:"Husband"},
+        {sl:"1099", epic:"SUJ1631316", name:"SOUMYA RANJAN BARIK", rel:"NARAHARI BARIK", relation:"Father"},
+        {sl:"1100", epic:"SUJ1632140", name:"SK IRFAN", rel:"SK DAUD", relation:"Father"},
+        {sl:"1101", epic:"SUJ1633965", name:"JETENDRA KHATOI", rel:"SATYABHAMA KHATOI", relation:"Mother"},
+        {sl:"1102", epic:"SUJ1634344", name:"JEEBANDEEP BARIKI", rel:"KRUSHNACHANDRA BARIKI", relation:"Father"},
+        {sl:"1103", epic:"SUJ1635259", name:"JETENDRA KHATOI", rel:"DOLAGOBINDA KHATOI", relation:"Father"},
+        {sl:"1104", epic:"SUJ1646330", name:"SAGARIKA ROUTARA", rel:"RABINDRA ROUTARA", relation:"Father"},
+        {sl:"1105", epic:"SUJ1646736", name:"SATYAJIT HATI", rel:"SARAT CHANDRA HATI", relation:"Father"},
+        {sl:"1106", epic:"SUJ1646744", name:"PAYAL SWAIN", rel:"DUSMANTA SWAIN", relation:"Father"},
+        {sl:"1107", epic:"SUJ1648955", name:"PRATAP KUMAR MALLA", rel:"BHRAMARABAR MALLA", relation:"Father"},
+        {sl:"1108", epic:"SUJ1651835", name:"API BEGAM", rel:"HASAN KHAN", relation:"Husband"},
+        {sl:"1109", epic:"SUJ1654540", name:"FAISAL KHAN", rel:"KALA KHAN", relation:"Father"},
+        {sl:"1110", epic:"SUJ1656594", name:"BIBHUDUTTA JENA", rel:"CHITTARANJAN JENA", relation:"Father"},
+        {sl:"1111", epic:"SUJ1659945", name:"ROJALIN BISWAL", rel:"ABINASH BHOL", relation:"Husband"},
+        {sl:"1112", epic:"SUJ1666775", name:"BIJETA ROUTRA", rel:"KEDAR ROUTRAY", relation:"Father"},
+        {sl:"1113", epic:"SUJ1669704", name:"YAMUNA BISWAL", rel:"SHIBA BISWAL", relation:"Father"},
+        {sl:"1114", epic:"SUJ1684695", name:"RANAJIT BISWAL", rel:"SOUMYARANJAN BISWAL", relation:"Other"},
+        {sl:"1115", epic:"SUJ1158062", name:"MILU BARIK", rel:"PRABIR BARIK", relation:"Husband"},
+        {sl:"1116", epic:"SUJ1157536", name:"NIKUNJA MADHAB ROUT", rel:"NILAMANI ROUT", relation:"Father"},
+        {sl:"1117", epic:"SUJ1738020", name:"SULOCHANA BEHERA", rel:"BHASKAR BEHERA", relation:"Husband"},
+        {sl:"1118", epic:"SUJ1014620", name:"LIJARANI BEHERA", rel:"DIBAKAR BEHERA", relation:"Husband"},
+        {sl:"1119", epic:"SUJ1138163", name:"SAINA BEGAM", rel:"AMIR KHAN", relation:"Husband"},
+        {sl:"1120", epic:"SUJ0934091", name:"MANASI BARIK", rel:"LAXMIDHAR BARIK", relation:"Husband"},
+        {sl:"1121", epic:"JYR2239812", name:"ANUPAMA MALLA", rel:"SUKANTA KUMAR MALLA", relation:"Husband"},
+        {sl:"1122", epic:"OR/07/053/330557", name:"PRAKASH MALIK", rel:"AMARESWAR MALIK", relation:"Father"},
+        {sl:"1123", epic:"SUJ1014638", name:"PUPUNI MALIK", rel:"KAILASH MALIK", relation:"Father"},
+        {sl:"1124", epic:"SUJ1267491", name:"BISWAJIT ROUT", rel:"KRUSHNA CHANDRA ROUT", relation:"Father"},
+        {sl:"1125", epic:"SUJ1549898", name:"RUMA ROUT", rel:"HARIHAR ROUT", relation:"Husband"},
+        {sl:"1126", epic:"OR/07/053/330587", name:"NILAMANI ROUT", rel:"GUNANIDHI ROUT", relation:"Father"},
+        {sl:"1127", epic:"SUJ0127811", name:"KUNILATA ROUT", rel:"NILAMANI ROUT", relation:"Husband"},
+        {sl:"1128", epic:"SUJ0428243", name:"NARMADA RAUTARA", rel:"ABHAYA RAUTARA", relation:"Husband"},
+        {sl:"1129", epic:"SUJ1712728", name:"SUKANTI BARIK", rel:"NIRANJAN BARIK", relation:"Husband"},
+        {sl:"1130", epic:"SUJ1138338", name:"SUSHREE NIBEDITA BARIK", rel:"NIIRANJANA BEHERA", relation:"Father"},
+        {sl:"1131", epic:"SUJ0154963", name:"PRANATI BARIK", rel:"BASUDEV BARIK", relation:"Husband"},
+        {sl:"1132", epic:"SUJ1139161", name:"SWARGASIMA MOHANTY", rel:"AISWARYA BARIK", relation:"Husband"},
+        {sl:"1133", epic:"OR/07/053/330650", name:"PANKAJ CHARAN JENA", rel:"BALAKRUSHNA JENA", relation:"Father"},
+        {sl:"1134", epic:"SUJ0127852", name:"AJAY KUMAR JENA", rel:"PANKAJACHARAN JENA", relation:"Father"},
+        {sl:"1135", epic:"SUJ0799536", name:"SANDHYARANI BISWAL", rel:"AMIYA JENA", relation:"Husband"},
+        {sl:"1136", epic:"SUJ0919100", name:"BANDANA JENA", rel:"AJAYA KUMAR JENA", relation:"Husband"},
+        {sl:"1137", epic:"SUJ1238161", name:"JASMIN PRADHAN", rel:"ALOK PRADHAN", relation:"Father"},
+        {sl:"1138", epic:"SUJ1279983", name:"BANALATA BISWAL", rel:"CHITRASEN BISWAL", relation:"Husband"},
+        {sl:"1139", epic:"SUJ1232891", name:"KALYANI BISWAL", rel:"SURENDRA SWAIN", relation:"Husband"},
+        {sl:"1140", epic:"SUJ0546937", name:"UPAMA PATRA", rel:"UPENDRA PATRA", relation:"Husband"},
+        {sl:"1141", epic:"SUJ0154914", name:"PARVEEN NESA", rel:"SALIM SA", relation:"Husband"},
+        {sl:"1142", epic:"SUJ0428441", name:"AJATI KESHARI MALLA", rel:"MAHENDRA MALL", relation:"Father"},
+        {sl:"1143", epic:"SUJ0337261", name:"HASANA BEGAM", rel:"SEK ABADUL JALIL", relation:"Father"},
+        {sl:"1144", epic:"SUJ0336982", name:"MUNATAJ KHAN", rel:"YUNIS KHAN", relation:"Father"},
+        {sl:"1145", epic:"SUJ0230565", name:"MAHENDRA MALLA", rel:"PHAGU MALLA", relation:"Father"},
+        {sl:"1146", epic:"SUJ1450378", name:"BANITA KUMARI DEI", rel:"MAHENDRA MALLA", relation:"Husband"},
+        {sl:"1147", epic:"SUJ0154880", name:"NIRANJAN MALLA", rel:"MAHENDRA MALLA", relation:"Father"},
+        {sl:"1148", epic:"SUJ1300235", name:"RAKIRAJ MALLA", rel:"PRABIR KUMAR MALLA", relation:"Father"},
+        {sl:"1149", epic:"JYR2239267", name:"SIDDIK KHAN", rel:"MANGA KHAN", relation:"Father"},
+        {sl:"1150", epic:"SUJ0547158", name:"SAJO KHAN", rel:"ABAS KHAN", relation:"Father"},
+        {sl:"1151", epic:"SUJ0799791", name:"ASIK KHAN", rel:"ABAS KHAN", relation:"Father"},
+        {sl:"1152", epic:"SUJ0918391", name:"KARISMA BIBI", rel:"ASIK KHAN", relation:"Husband"},
+        {sl:"1153", epic:"JYR2239648", name:"RAHIDA BIBI", rel:"HANIP KHAN", relation:"Husband"},
+        {sl:"1154", epic:"SUJ0386516", name:"DULARI BIBI", rel:"KABIR KHAN", relation:"Husband"},
+        {sl:"1155", epic:"SUJ0799874", name:"TASKIN BIBI", rel:"OHID KHAN", relation:"Husband"},
+        {sl:"1156", epic:"SUJ1223197", name:"APSANA BEGUM", rel:"SUNIL KHAN", relation:"Husband"},
+        {sl:"1157", epic:"SUJ1478601", name:"SAHINA BEGUM", rel:"AMIR KHAN", relation:"Husband"},
+        {sl:"1158", epic:"SUJ0799726", name:"JAMIR KHAN", rel:"FAKU KHAN", relation:"Father"},
+        {sl:"1159", epic:"SUJ1278779", name:"CHAN KHAN", rel:"YAKUB KHAN", relation:"Father"},
+        {sl:"1160", epic:"SUJ1388354", name:"NURJAHAN BEGUM", rel:"TAMIR KHAN", relation:"Husband"},
+        {sl:"1161", epic:"SUJ1023340", name:"HAMIR KHAN", rel:"YAKUB KHAN", relation:"Father"},
+        {sl:"1162", epic:"SUJ0799478", name:"KHURSIT KHAN", rel:"MEHEBOOB KHAN", relation:"Father"},
+        {sl:"1163", epic:"SUJ0799411", name:"SABNAM NESHA", rel:"MEHEBOOB KHAN", relation:"Father"},
+        {sl:"1164", epic:"JYR1422344", name:"S K AJAMAT", rel:"S K KAIFAT", relation:"Father"},
+        {sl:"1165", epic:"SUJ1449669", name:"SK IRFAN", rel:"SK DAUD", relation:"Father"},
+        {sl:"1166", epic:"SUJ0154989", name:"SANJIDID BIBI", rel:"ABU SA", relation:"Husband"},
+        {sl:"1167", epic:"SUJ0767285", name:"RIKIJA BIBI", rel:"SK MUJHAR", relation:"Husband"},
+        {sl:"1168", epic:"SUJ1743178", name:"MUDA BIBI", rel:"KALA KHAN", relation:"Husband"},
+        {sl:"1169", epic:"SUJ0547307", name:"SAHISTA BIBI", rel:"JABIR KHAN", relation:"Husband"},
+        {sl:"1170", epic:"SUJ0547240", name:"ABID KHAN", rel:"ESIMAIL KHAN", relation:"Father"},
+        {sl:"1171", epic:"OR/07/053/332102", name:"MINA BEWA", rel:"ISMAIL KHAN", relation:"Husband"},
+        {sl:"1172", epic:"JYR2239457", name:"ISALAM KHAN", rel:"BERAM KHAN", relation:"Father"},
+        {sl:"1173", epic:"SUJ0799809", name:"SULEMAN KHAN", rel:"ISLAM KHAN", relation:"Father"},
+        {sl:"1174", epic:"SUJ0799551", name:"JAKIR KHAN", rel:"ANAWAR KHAN", relation:"Father"},
+        {sl:"1175", epic:"SUJ0934315", name:"FOUZIYA AFFRIN", rel:"NASIR UDIN SHA", relation:"Husband"},
+        {sl:"1176", epic:"SUJ1308246", name:"FAYAZ SHAH", rel:"AZEEM SHAH", relation:"Father"},
+        {sl:"1177", epic:"SUJ0799734", name:"MOSINA LESA", rel:"KALIM SHA", relation:"Husband"},
+        {sl:"1178", epic:"SUJ1447853", name:"PHARATUN BIBI", rel:"EKARAM SA", relation:"Husband"},
+        {sl:"1179", epic:"SUJ1223247", name:"SAJUN NESHAN", rel:"JALIL SHA", relation:"Father"},
+        {sl:"1180", epic:"SUJ0547091", name:"TAJIMUN BIBI", rel:"SAJAN SHA", relation:"Husband"},
+        {sl:"1181", epic:"JYR2239358", name:"SEK LATIPHAR RAHEMAN", rel:"SEK ABUDUL", relation:"Father"},
+        {sl:"1182", epic:"SUJ0799593", name:"SK HABIBAR RAHMAN", rel:"SHEK ABDUL JALIL", relation:"Father"},
+        {sl:"1183", epic:"JYR2239341", name:"WAHID KHAN", rel:"CHHAKU KHAN", relation:"Father"},
+        {sl:"1184", epic:"JYR2239473", name:"FARID KHAN", rel:"CHHAKU KHAN", relation:"Father"},
+        {sl:"1185", epic:"SUJ0154955", name:"SAGEER KHAN", rel:"CHHAKU KHAN", relation:"Father"},
+        {sl:"1186", epic:"SUJ0785311", name:"SAMSARA BEGUM", rel:"TAHIR KHAN", relation:"Husband"},
+        {sl:"1187", epic:"SUJ0428334", name:"NAZIR KHAN", rel:"CHHAKU KHAN", relation:"Father"},
+        {sl:"1188", epic:"OR/07/053/332118", name:"INUS KHAN", rel:"BULA KHAN", relation:"Father"},
+        {sl:"1189", epic:"SUJ0785352", name:"MUNATAJ KHAN", rel:"INUSU KHAN", relation:"Father"},
+        {sl:"1190", epic:"SUJ1139138", name:"AKALIMA BEGUM", rel:"IDRISH KHAN", relation:"Husband"},
+        {sl:"1191", epic:"SUJ1139120", name:"PRACHHANA SWAIN", rel:"DURGAPRASAD PRADHAN", relation:"Husband"},
+        {sl:"1192", epic:"SUJ0127969", name:"ASHOK KUMAR PRADHAN", rel:"AMARESWAR PRADHAN", relation:"Father"},
+        {sl:"1193", epic:"SUJ1139054", name:"BISHNU PRASAD PRADHAN", rel:"ASHOK KUMAR PRADHAN", relation:"Father"},
+        {sl:"1194", epic:"SUJ1447879", name:"LATA DEI", rel:"RAMESH PRADHAN", relation:"Husband"},
+        {sl:"1195", epic:"SUJ1511765", name:"SUJATA BISWAL", rel:"CHANDRAKANT PRADHAN", relation:"Husband"},
+        {sl:"1196", epic:"JYR1445030", name:"LAXMIPRIYA BHOL", rel:"NARESH CHANDRA BHOL", relation:"Husband"},
+        {sl:"1197", epic:"SUJ0932392", name:"SANJUKTA BHOLA", rel:"BRAHMANANDA BHOLA", relation:"Father"},
+        {sl:"1198", epic:"SUJ0934067", name:"RUPALI BHOLA", rel:"BRAHMANANDA BHOLA", relation:"Father"},
+        {sl:"1199", epic:"SUJ1139039", name:"ISWAR SAHOO", rel:"KUMAR SAHOO", relation:"Father"},
+        {sl:"1200", epic:"SUJ1372929", name:"SANKAR SAHOO", rel:"KUMAR SAHOO", relation:"Father"},
+        {sl:"1201", epic:"SUJ1265305", name:"LOPAMUDRA SAHOO", rel:"ISWAR SAHOO", relation:"Husband"},
+        {sl:"1202", epic:"SUJ1056936", name:"AKLIMA BIBI", rel:"SAKIL KHAN", relation:"Husband"},
+        {sl:"1203", epic:"SUJ0547208", name:"PRASANTA SWAIN", rel:"BHRAMAR SWAIN", relation:"Father"},
+        {sl:"1204", epic:"SUJ1615566", name:"SMT SABITA DEVI", rel:"UPENDRA NATH MALLA", relation:"Husband"},
+        {sl:"1205", epic:"SUJ0547661", name:"MONALIN SWAIN", rel:"DILLIP KUMAR SWAIN", relation:"Father"},
+        {sl:"1206", epic:"SUJ1495183", name:"JEMA PADHIHARI", rel:"MANGULI PADHIARI", relation:"Husband"},
+        {sl:"1207", epic:"SUJ0799643", name:"JHUNA PADHIARY", rel:"MAHENDRA PADHIARY", relation:"Husband"},
+        {sl:"1208", epic:"SUJ0918300", name:"JITENDRA PADHIARY", rel:"MAMAGULI PADHIARY", relation:"Father"},
+        {sl:"1209", epic:"SUJ1465467", name:"BAISHALI JENA", rel:"SAUBHAGYA RANJAN SWAIN", relation:"Husband"},
+        {sl:"1210", epic:"SUJ1569268", name:"TUKUNA MALLA", rel:"LAKSHMAN MALLA", relation:"Father"},
+        {sl:"1211", epic:"SUJ1193770", name:"MANORANJAN MALLA", rel:"RATNAKAR MALLA", relation:"Father"},
+        {sl:"1212", epic:"SUJ0547109", name:"GAYATRI SWAIN", rel:"SUSANTA KUMAR SWAIN", relation:"Husband"},
+        {sl:"1213", epic:"SUJ0547224", name:"BIBHUTI BHUSHAN SWAIN", rel:"MANUDHAR SWAIN", relation:"Father"},
+        {sl:"1214", epic:"SUJ0918938", name:"SAROJINI SWAIN", rel:"BAIBANTA KUMAR SWAIN", relation:"Husband"},
+        {sl:"1215", epic:"SUJ0547232", name:"KHIERNDRA KUMAR SWAIN", rel:"MANUDHAR SWAIN", relation:"Father"},
+        {sl:"1216", epic:"SUJ1139062", name:"SUNIL KHATOI", rel:"TUKUNA KHATOI", relation:"Father"},
+        {sl:"1217", epic:"OR/07/053/332418", name:"BIDULATA BHOI", rel:"PRIYANATH BHOL", relation:"Husband"},
+        {sl:"1218", epic:"SUJ0155069", name:"SANJIB KUMAR MALA", rel:"DHRUB MALA", relation:"Father"},
+        {sl:"1219", epic:"SUJ0799700", name:"KABITA PRADHAN", rel:"GOUTAM PRADHAN", relation:"Husband"},
+        {sl:"1220", epic:"SUJ0547133", name:"RASMIKANTA SAHOO", rel:"BRAJAKISHOR SAHOO", relation:"Father"},
+        {sl:"1221", epic:"SUJ0547265", name:"SOUMYAKANTA SAHOO", rel:"BRAJAKISHOR SAHOO", relation:"Father"},
+        {sl:"1222", epic:"SUJ0428318", name:"TIKINA KHATOI", rel:"RABINDRA KHATOI", relation:"Husband"},
+        {sl:"1223", epic:"SUJ1449651", name:"MADHUSMITA PRADHAN", rel:"SIBA PRADHAN", relation:"Husband"},
+        {sl:"1224", epic:"SUJ0918755", name:"KABITARANI PRADHAN", rel:"SACHINDRANATH PRADHAN", relation:"Father"},
+        {sl:"1225", epic:"SUJ0918664", name:"BABITARANI PRADHAN", rel:"SACHINDRANATH PRADHAN", relation:"Father"},
+        {sl:"1226", epic:"SUJ1002815", name:"GITANJALI PRADHAN", rel:"CHHABINDRA PRADHAN", relation:"Father"},
+        {sl:"1227", epic:"SUJ0931733", name:"MALATI MATI", rel:"SANJAYA KUMAR MATI", relation:"Husband"},
+        {sl:"1228", epic:"SUJ0230607", name:"ARUN CHANDRA HATI", rel:"KAILASH HATI", relation:"Father"},
+        {sl:"1229", epic:"SUJ0386680", name:"KAUSHALYA MALLA", rel:"SUNDAR MALLA", relation:"Husband"},
+        {sl:"1230", epic:"SUJ0230631", name:"TAHIR KHAN", rel:"CHHAKU KHAN", relation:"Father"},
+        {sl:"1231", epic:"SUJ1257757", name:"AFASANA BIBI", rel:"BITUN KHAN", relation:"Husband"},
+        {sl:"1232", epic:"SUJ1563980", name:"JITENDRA PADHIARI", rel:"MANGULI PADHIARI", relation:"Father"},
+        {sl:"1233", epic:"SUJ1457696", name:"NAZMA KHATUN", rel:"SHAKH JAHIR", relation:"Husband"},
+        {sl:"1234", epic:"SUJ1594563", name:"LAXMIPRIYA ROUT", rel:"RABINDRA ROUT", relation:"Father"},
+        {sl:"1235", epic:"SUJ1596683", name:"RAJALAXMI SAHOO", rel:"RAJAKISHOR KHATOI", relation:"Husband"},
+        {sl:"1236", epic:"SUJ1630813", name:"SONALI SWAIN", rel:"BISWAJIT ROUT", relation:"Husband"},
+        {sl:"1237", epic:"SUJ1632140", name:"SK IRFAN", rel:"SK DAUD", relation:"Father"}
+      ];
+
+      // ---------- STATE ----------
+      let galleryItems = [
+        { id:1, title:"Booth 247 inauguration", src:"https://picsum.photos/seed/booth1/400/300", approved:true },
+        { id:2, title:"Voter awareness camp", src:"https://picsum.photos/seed/booth2/400/300", approved:true },
+        { id:3, title:"New EVM machine", src:"https://picsum.photos/seed/booth3/400/300", approved:false },
+      ];
+      let facilities = ["Wheelchair ramp", "Drinking water"];
+      let extraFeatures = [];
+      let adminLoggedIn = false;
+
+      // DOM refs
+      const menuToggle = document.getElementById('menuToggle');
+      const menuContent = document.getElementById('menuContent');
+      const dashboardView = document.getElementById('dashboardView');
+      const adminPanelView = document.getElementById('adminPanelView');
+      const voterTableBody = document.getElementById('voterTableBody');
+      const searchInput = document.getElementById('searchInput');
+      const searchBtn = document.getElementById('searchBtn');
+      const noResultMsg = document.getElementById('noResultMsg');
+      const galleryGrid = document.getElementById('galleryGrid');
+      const loginOverlay = document.getElementById('loginOverlay');
+      const adminPassword = document.getElementById('adminPassword');
+      const loginBtn = document.getElementById('loginBtn');
+      const loginError = document.getElementById('loginError');
+      const totalVoterSpan = document.getElementById('totalVoterCount');
+
+      // ---------- RENDER VOTERS ----------
+      function renderVoters(list) {
+        const tbody = voterTableBody;
+        tbody.innerHTML = '';
+        if (!list || list.length === 0) {
+          noResultMsg.style.display = 'block';
+          return;
+        }
+        noResultMsg.style.display = 'none';
+        list.forEach(v => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${v.sl}</td><td>${v.epic}</td><td>${v.name}</td><td>${v.rel}</td><td>${v.relation}</td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function filterVoters() {
+        const q = searchInput.value.trim().toLowerCase();
+        if (!q) { renderVoters(voterData); return; }
+        const filtered = voterData.filter(v => 
+          v.sl.includes(q) || v.epic.toLowerCase().includes(q) || 
+          v.name.toLowerCase().includes(q) || v.rel.toLowerCase().includes(q) ||
+          v.relation.toLowerCase().includes(q)
+        );
+        renderVoters(filtered);
+      }
+
+      // ---------- RENDER GALLERY ----------
+      function renderGallery() {
+        const grid = galleryGrid;
+        grid.innerHTML = '';
+        const allItems = galleryItems.filter(item => item.approved);
+        if (allItems.length === 0) {
+          grid.innerHTML = '<p style="grid-column:1/-1; color:#5b6f85; padding:1rem;">No approved photos yet.</p>';
+          return;
+        }
+        allItems.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'gallery-item';
+          div.innerHTML = `
+            <img src="${item.src}" alt="${item.title}" />
+            <div class="caption">${item.title}</div>
+            <span class="badge-approved">✓ Approved</span>
+          `;
+          grid.appendChild(div);
+        });
+      }
+
+      // ---------- ADMIN: upload photo (auto approve) ----------
+      function adminUploadPhoto() {
+        const title = document.getElementById('adminPhotoTitle').value.trim();
+        const fileInput = document.getElementById('adminPhotoFile');
+        if (!title || !fileInput.files[0]) { alert('Please provide title and image'); return; }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const src = e.target.result;
+          galleryItems.push({ id: Date.now(), title, src, approved: true });
+          renderGallery();
+          document.getElementById('adminPhotoTitle').value = '';
+          fileInput.value = '';
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      }
+
+      // ---------- USER UPLOAD (pending) ----------
+      function userUploadPhoto() {
+        const title = document.getElementById('photoTitle').value.trim();
+        const fileInput = document.getElementById('photoFile');
+        if (!title || !fileInput.files[0]) { alert('Please provide title and image'); return; }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const src = e.target.result;
+          galleryItems.push({ id: Date.now(), title, src, approved: false });
+          renderGallery();
+          document.getElementById('photoTitle').value = '';
+          fileInput.value = '';
+          alert('Photo uploaded for admin approval.');
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      }
+
+      // ---------- FACILITY ----------
+      function addFacility() {
+        const inp = document.getElementById('facilityInput');
+        const val = inp.value.trim();
+        if (val) { facilities.push(val); inp.value = ''; updateFacilityDisplay(); }
+      }
+
+      function updateFacilityDisplay() {
+        document.getElementById('facilityList').innerHTML = facilities.map(f => `<span style="display:inline-block; background:#e2eaf2; padding:4px 14px; border-radius:30px; margin:4px;">${f}</span>`).join(' ');
+      }
+
+      // ---------- EXTRA FEATURE ----------
+      function addExtraFeature() {
+        const inp = document.getElementById('extraFeatureInput');
+        const val = inp.value.trim();
+        if (val) { extraFeatures.push(val); inp.value = ''; updateExtraDisplay(); }
+      }
+      function updateExtraDisplay() {
+        document.getElementById('extraFeatureDisplay').innerText = extraFeatures.length ? '✨ ' + extraFeatures.join(', ') : '';
+      }
+
+      // ---------- DOWNLOAD (dummy) ----------
+      function downloadVoterList() {
+        alert('Downloading voter list (CSV) - feature ready');
+      }
+
+      // ---------- NAVIGATION ----------
+      function showView(view) {
+        dashboardView.style.display = view === 'dashboard' ? 'block' : 'none';
+        adminPanelView.style.display = view === 'admin' ? 'block' : 'none';
+        menuContent.classList.remove('show');
+      }
+
+      // ---------- ADMIN LOGIN ----------
+      function checkAdminLogin() {
+        if (adminLoggedIn) return true;
+        loginOverlay.style.display = 'flex';
+        return false;
+      }
+
+      function performLogin() {
+        const pass = adminPassword.value.trim();
+        if (pass === '247') {
+          adminLoggedIn = true;
+          loginOverlay.style.display = 'none';
+          loginError.textContent = '';
+          adminPassword.value = '';
+          showView('admin');
+        } else {
+          loginError.textContent = 'Invalid password. Try again.';
+        }
+      }
+
+      // ---------- EVENT BINDING ----------
+      menuToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menuContent.classList.toggle('show');
+      });
+      document.addEventListener('click', () => menuContent.classList.remove('show'));
+
+      document.getElementById('menuDashboard').addEventListener('click', (e) => { e.preventDefault(); showView('dashboard'); });
+      document.getElementById('menuVoterList').addEventListener('click', (e) => { e.preventDefault(); showView('dashboard'); document.getElementById('voterListSection').scrollIntoView({behavior:'smooth'}); });
+      document.getElementById('menuGallery').addEventListener('click', (e) => { e.preventDefault(); showView('dashboard'); document.getElementById('gallerySection').scrollIntoView({behavior:'smooth'}); });
+      document.getElementById('menuAdmin').addEventListener('click', (e) => {
+        e.preventDefault();
+        if (!checkAdminLogin()) return;
+        showView('admin');
+      });
+      document.getElementById('menuDownload').addEventListener('click', (e) => { e.preventDefault(); downloadVoterList(); });
+
+      loginBtn.addEventListener('click', performLogin);
+      adminPassword.addEventListener('keypress', (e) => { if (e.key === 'Enter') performLogin(); });
+
+      searchBtn.addEventListener('click', filterVoters);
+      searchInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') filterVoters(); });
+
+      document.getElementById('uploadPhotoBtn').addEventListener('click', userUploadPhoto);
+      document.getElementById('adminUploadPhotoBtn').addEventListener('click', adminUploadPhoto);
+      document.getElementById('addFacilityBtn').addEventListener('click', addFacility);
+      document.getElementById('addExtraFeatureBtn').addEventListener('click', addExtraFeature);
+
+      document.getElementById('uploadYearlyBtn').addEventListener('click', () => {
+        alert('Yearly voter list uploaded (simulated).');
+      });
+
+      // init
+      totalVoterSpan.textContent = voterData.length;
+      renderVoters(voterData);
+      renderGallery();
+      updateFacilityDisplay();
+      updateExtraDisplay();
+
+      // initially hide admin panel
+      adminPanelView.style.display = 'none';
+    })();
+  </script>
+</body>
+</html>
